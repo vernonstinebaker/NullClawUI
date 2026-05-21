@@ -62,12 +62,6 @@ final class GatewayProfile {
 
     // MARK: - Derived
 
-    /// Normalized URL used as the Keychain key (no trailing slash, lowercased).
-    /// Delegates to KeychainService to ensure both use identical normalization logic.
-    var normalizedURL: String {
-        KeychainService.normalizedGatewayURL(url)
-    }
-
     /// Hub admin token, stored in Keychain keyed by `hubURL`.
     var hubToken: String? {
         get {

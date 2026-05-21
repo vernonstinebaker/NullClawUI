@@ -5,6 +5,7 @@ import SwiftUI
 
 // MARK: - HealthIndicator
 
+// periphery:ignore
 /// Maps a health state to a semantic color for consistent status display.
 enum HealthIndicator: Equatable {
     case healthy
@@ -24,6 +25,7 @@ enum HealthIndicator: Equatable {
 
 // MARK: - StatusBadge
 
+// periphery:ignore
 /// Capsule-shaped status indicator with a pulsing dot and label.
 struct StatusBadge: View {
     let label: String
@@ -48,6 +50,7 @@ struct StatusBadge: View {
 
 // MARK: - StatCard
 
+// periphery:ignore
 /// Icon + numeric value + title card with optional health indicator dot.
 /// Tappable — triggers `onTap` when present.
 struct StatCard: View {
@@ -96,6 +99,7 @@ struct StatCard: View {
 
 // MARK: - LoadingView
 
+// periphery:ignore
 /// Centered loading indicator with optional message.
 struct LoadingView: View {
     var message: String?
@@ -116,6 +120,7 @@ struct LoadingView: View {
 
 // MARK: - ActionButton
 
+// periphery:ignore
 /// Quick-action button with icon, label, and tinted background.
 struct ActionButton: View {
     let title: String
@@ -144,6 +149,7 @@ struct ActionButton: View {
 
 // MARK: - CopyButton
 
+// periphery:ignore
 struct CopyButton: View {
     let text: String
     var tint: Color = .secondary
@@ -176,6 +182,7 @@ struct CopyButton: View {
 // MARK: - MarkdownText
 
 struct MarkdownText: View {
+    // periphery:ignore - used in init to compute attributedString
     let content: String
     private let attributedString: AttributedString
 

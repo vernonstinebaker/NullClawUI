@@ -366,6 +366,7 @@ private struct AddCronJobSheet: View {
 /// Form for editing an existing cron job via the agent.
 /// Pre-populates all fields from the existing `CronJob`.
 private struct EditCronJobSheet: View {
+    // periphery:ignore - used via draft init
     let job: CronJob
     let onSave: (CronJobDraft) -> Void
 

@@ -135,6 +135,7 @@ struct ServerCardContent: View {
 
 // MARK: - ServerCard (standalone tappable version)
 
+// periphery:ignore - tested via NullClawUITests/ServerCardTests.swift
 struct ServerCard: View {
     let profile: GatewayProfile
     let healthStatus: ConnectionStatus

@@ -11,6 +11,7 @@ struct AddGatewaySheet: View {
     let onComplete: (String, String, Bool, Bool, String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    // periphery:ignore
     @Environment(GatewayStore.self) private var store
 
     @State private var name: String = ""

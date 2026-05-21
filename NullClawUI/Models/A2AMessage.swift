@@ -125,6 +125,7 @@ struct TaskSummary: Codable, Identifiable {
 
 // MARK: - JSON-RPC params for task management (Phase 5)
 
+// periphery:ignore
 /// Params for tasks/list (no required fields; server defaults to pageSize 50).
 struct TaskListParams: Encodable {}
 
@@ -133,6 +134,7 @@ struct TaskIDParams: Encodable {
     let id: String
 }
 
+// periphery:ignore
 /// Result shape for the tasks/list JSON-RPC response.
 struct TaskListResult: Decodable {
     let tasks: [TaskSummary]

@@ -14,6 +14,7 @@ struct AutonomyConfig: Equatable {
 
 // MARK: - REST payload struct
 
+// periphery:ignore
 /// Decoded from GET /api/config?path=autonomy → data.value
 /// Keys use camelCase to match the InstanceGatewayClient decoder's convertFromSnakeCase strategy.
 struct AutonomyConfigPayload: Decodable {

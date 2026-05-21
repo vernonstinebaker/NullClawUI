@@ -4,6 +4,7 @@ import Observation
 struct ProfileHealthState {
     var status: ConnectionStatus = .unknown
     var lastChecked: Date?
+    // periphery:ignore - reserved for future UI pulse animation
     var isChecking: Bool = false
     var cronJobCount: Int?
     var mcpServerCount: Int?
@@ -50,6 +51,7 @@ final class GatewayStatusViewModel {
             for profile in profiles {
                 let profileID = profile.id
                 let urlString = profile.url
+                let hubURLString = profile.hubURL
                 let cfg = mockSessionConfig
                 group.addTask {
                     let healthStatus = await Self.checkHealth(
@@ -67,7 +69,8 @@ final class GatewayStatusViewModel {
                     }
 
                     let (cronCount, mcpCount, channelCount) = await Self.fetchCounts(
-                        urlString: urlString
+                        urlString: hubURLString ?? urlString,
+                        isHub: hubURLString != nil
                     )
                     return HealthResult(
                         id: profileID,
@@ -129,9 +132,10 @@ final class GatewayStatusViewModel {
     }
 
     private static func fetchCounts(
-        urlString: String
+        urlString: String,
+        isHub: Bool
     ) async -> (Int?, Int?, Int?) {
-        guard let base = URL(string: urlString) else { return (nil, nil, nil) }
+        guard isHub, let base = URL(string: urlString) else { return (nil, nil, nil) }
         let token = KeychainService.retrieveTokenIfAvailable(for: urlString)
         let client = HubGatewayClient(baseURL: base, bearerToken: token)
         defer { Task { await client.invalidate() } }

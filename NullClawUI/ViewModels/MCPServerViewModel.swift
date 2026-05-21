@@ -2,6 +2,7 @@ import Foundation
 
 // MARK: - MCPServerParseError
 
+// periphery:ignore
 enum MCPServerParseError: Error, LocalizedError {
     case noConfigFound
     case decodingFailed(String)
@@ -161,6 +162,7 @@ final class MCPServerViewModel {
 
     // MARK: - Parse (internal — visible for tests)
 
+    // periphery:ignore
     /// Parses a `[MCPServer]` from an agent reply containing a JSON array or object.
     ///
     /// The agent is instructed to return a JSON array of server objects under a top-level
@@ -210,6 +212,7 @@ final class MCPServerViewModel {
 
     // MARK: - Prompt constants (visible for tests)
 
+    // periphery:ignore
     /// Instructs the agent to read config.json directly and return the mcp_servers array.
     ///
     /// Note: `connected` is intentionally omitted — the LLM cannot reliably determine
@@ -224,6 +227,7 @@ final class MCPServerViewModel {
     "url" (string or null), "timeout_ms" (integer or null).
     """
 
+    // periphery:ignore
     /// Returns the prompt used to verify that a specific MCP server is configured.
     ///
     /// Rather than attempting an unreliable (and slow) subprocess spawn or HTTP probe,
@@ -242,6 +246,7 @@ final class MCPServerViewModel {
 
     // MARK: - Parse helpers (internal — visible for tests)
 
+    // periphery:ignore
     /// Parses the `connected` boolean from a `{"connected": true|false}` reply.
     /// Returns `false` if the reply cannot be parsed.
     func parseCheckStatus(from text: String) -> Bool {
@@ -302,6 +307,7 @@ struct MCPServerDraft {
 
 // MARK: - Private decoding shims
 
+// periphery:ignore
 /// Intermediate Decodable for the mcp_servers wrapper object.
 private struct MCPServerListWrapper: Decodable {
     var mcp_servers: [MCPServerRaw]?

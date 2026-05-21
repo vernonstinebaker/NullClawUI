@@ -25,6 +25,7 @@ struct NullClawUIApp: App {
     @State private var setTokenTask: Task<Void, Never>? = nil
     @Environment(\.scenePhase) private var scenePhase
 
+    // periphery:ignore - held alive for ModelContainer lifetime
     /// Shared SwiftData container — held here so it stays alive for the app lifetime.
     private let container: ModelContainer
 

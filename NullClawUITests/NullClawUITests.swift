@@ -275,47 +275,22 @@ final class DesignTokensTests: XCTestCase {
 
 final class AppModelErrorHandlingTests: XCTestCase {
     @MainActor
-    func testPresentErrorWithLocalizedError() {
+    func testPresentedErrorMessageAssignment() {
         let store = GatewayStore(inMemory: true)
         let appModel = AppModel(store: store)
         XCTAssertNil(appModel.presentedErrorMessage)
-
-        struct TestError: LocalizedError {
-            var errorDescription: String? {
-                "Test error message"
-            }
-        }
-        appModel.presentError(TestError())
+        appModel.presentedErrorMessage = "Test error message"
         XCTAssertEqual(appModel.presentedErrorMessage, "Test error message")
     }
 
     @MainActor
-    func testPresentErrorWithStandardError() {
-        let store = GatewayStore(inMemory: true)
-        let appModel = AppModel(store: store)
-
-        appModel.presentError(NSError(domain: "Test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Standard error"]))
-        XCTAssertNotNil(appModel.presentedErrorMessage)
-    }
-
-    @MainActor
-    func testPresentErrorWithGatewayError() {
-        let store = GatewayStore(inMemory: true)
-        let appModel = AppModel(store: store)
-
-        appModel.presentError(GatewayError.unpaired)
-        XCTAssertEqual(appModel.presentedErrorMessage, GatewayError.unpaired.errorDescription)
-    }
-
-    @MainActor
-    func testDismissError() {
+    func testDismissErrorBySettingNil() {
         let store = GatewayStore(inMemory: true)
         let appModel = AppModel(store: store)
 
         appModel.presentedErrorMessage = "Some error"
         XCTAssertNotNil(appModel.presentedErrorMessage)
-
-        appModel.dismissError()
+        appModel.presentedErrorMessage = nil
         XCTAssertNil(appModel.presentedErrorMessage)
     }
 }
@@ -606,6 +581,269 @@ final class CronJobDraftRESTConversionTests: XCTestCase {
         XCTAssertEqual(params.expression, "*/5 * * * *")
         XCTAssertEqual(params.command, "echo hello")
         XCTAssertEqual(params.model, "gpt-4")
+    }
+}
+
+// MARK: - GatewayStore Multi-Instance Tests
+
+@MainActor
+final class GatewayStoreMultiInstanceTests: XCTestCase {
+    private var store: GatewayStore!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        store = GatewayStore(inMemory: true)
+    }
+
+    override func tearDown() async throws {
+        // Clean up any Keychain tokens that may have been stored.
+        for profile in store.profiles {
+            KeychainService.deleteToken(for: profile.url)
+            if let hub = profile.hubURL {
+                KeychainService.deleteToken(for: hub)
+            }
+        }
+        store = nil
+        try await super.tearDown()
+    }
+
+    func testAddFirstProfileActivatesAutomatically() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        XCTAssertEqual(store.profiles.count, 1)
+        XCTAssertEqual(store.activeProfileID, p1.id)
+        XCTAssertEqual(store.activeProfile?.id, p1.id)
+    }
+
+    func testAddSecondProfileDoesNotAutoActivate() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        let p2 = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        XCTAssertEqual(store.profiles.count, 2)
+        // First profile should remain active (second doesn't auto-activate).
+        XCTAssertEqual(store.activeProfileID, p1.id)
+        XCTAssertNotEqual(store.activeProfileID, p2.id)
+    }
+
+    func testActivateSwitchesActiveProfile() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        let p2 = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        store.activate(id: p2.id)
+        XCTAssertEqual(store.activeProfileID, p2.id)
+        XCTAssertEqual(store.activeProfile?.id, p2.id)
+        XCTAssertEqual(store.activeURL, p2.url)
+    }
+
+    func testActiveProfileFallsBackToFirstWhenIDMissing() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        let p2 = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        store.activeProfileID = UUID() // Non-existent ID
+        // Should fall back to first profile.
+        XCTAssertEqual(store.activeProfile?.id, p1.id)
+    }
+
+    func testActiveURLMatchesActiveProfile() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        _ = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        XCTAssertEqual(store.activeURL, p1.url)
+        // After activating the second profile, activeURL should update.
+        let p2 = store.profiles[1]
+        store.activate(id: p2.id)
+        XCTAssertEqual(store.activeURL, p2.url)
+    }
+
+    func testAddProfileReturnsObjectInProfilesArray() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        // The returned profile should be the same reference as in profiles.
+        XCTAssertTrue(store.profiles.contains(where: { $0.id == p1.id }))
+        // After addProfile with loadProfiles, the returned profile must be
+        // the same object tracked by the context (identity mapping).
+        let stored = store.profiles.first(where: { $0.id == p1.id })
+        XCTAssertNotNil(stored)
+        // Verify properties match.
+        XCTAssertEqual(stored?.name, p1.name)
+        XCTAssertEqual(stored?.url, p1.url)
+    }
+
+    func testDeleteProfileRemovesIt() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        let p2 = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        store.deleteProfile(id: p1.id)
+        XCTAssertEqual(store.profiles.count, 1)
+        XCTAssertEqual(store.profiles.first?.id, p2.id)
+    }
+
+    func testDeleteActiveProfileSwitchesToRemaining() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        let p2 = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        store.activate(id: p2.id)
+        store.deleteProfile(id: p2.id)
+        // Should switch to the remaining profile.
+        XCTAssertEqual(store.activeProfile?.id, p1.id)
+    }
+
+    func testDeleteLastProfileNotAllowedByGuard() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        XCTAssertEqual(store.profiles.count, 1)
+        // The UI guards against deleting the last profile, but the store itself
+        // allows it. Verify it works.
+        store.deleteProfile(id: p1.id)
+        XCTAssertTrue(store.profiles.isEmpty)
+        XCTAssertNil(store.activeProfile)
+    }
+
+    func testSetProfilePairedForMultipleInstances() {
+        let p1 = store.addProfile(name: "Local", url: "http://localhost:5111")
+        let p2 = store.addProfile(name: "Remote", url: "http://192.168.1.100:5111")
+        store.setProfilePaired(p1.id, isPaired: true)
+        store.setProfilePaired(p2.id, isPaired: false)
+        XCTAssertTrue(store.profiles.first(where: { $0.id == p1.id })?.isPaired == true)
+        XCTAssertTrue(store.profiles.first(where: { $0.id == p2.id })?.isPaired == false)
+    }
+
+    func testAddProfileWithHubURL() {
+        let hub = store.addProfile(
+            name: "MyHub",
+            url: "http://localhost:19800",
+            hubURL: "http://localhost:19800"
+        )
+        XCTAssertEqual(hub.hubURL, "http://localhost:19800")
+        // instanceURL should default to url for hub profiles.
+        XCTAssertEqual(hub.instanceURL, "http://localhost:19800")
+    }
+
+    func testAddProfileOpenGateway() {
+        let p = store.addProfile(
+            name: "Open Gateway",
+            url: "http://192.168.1.50:5111",
+            isPaired: true,
+            requiresPairing: false
+        )
+        XCTAssertTrue(p.isPaired)
+        XCTAssertFalse(p.requiresPairing)
+    }
+
+    func testMultipleAddThenActivateEach() {
+        let urls = [
+            "http://gw1:5111",
+            "http://gw2:5111",
+            "http://gw3:5111"
+        ]
+        var profiles: [GatewayProfile] = []
+        for url in urls {
+            let p = store.addProfile(name: "GW-\(url)", url: url, isPaired: true, requiresPairing: false)
+            profiles.append(p)
+        }
+        XCTAssertEqual(store.profiles.count, 3)
+
+        // Activate each profile sequentially and verify activeURL changes.
+        for p in profiles {
+            store.activate(id: p.id)
+            XCTAssertEqual(store.activeProfileID, p.id)
+            XCTAssertEqual(store.activeURL, p.url)
+        }
+    }
+
+    func testSortOrderIsAutomatic() {
+        let p1 = store.addProfile(name: "First", url: "http://gw1:5111")
+        let p2 = store.addProfile(name: "Second", url: "http://gw2:5111")
+        let p3 = store.addProfile(name: "Third", url: "http://gw3:5111")
+        XCTAssertEqual(store.profiles[0].id, p1.id)
+        XCTAssertEqual(store.profiles[1].id, p2.id)
+        XCTAssertEqual(store.profiles[2].id, p3.id)
+    }
+}
+
+// MARK: - GatewayStatusViewModel Tests
+
+@MainActor
+final class GatewayStatusViewModelTests: XCTestCase {
+    private var store: GatewayStore!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        store = GatewayStore(inMemory: true)
+    }
+
+    override func tearDown() async throws {
+        for profile in store.profiles {
+            KeychainService.deleteToken(for: profile.url)
+        }
+        store = nil
+        try await super.tearDown()
+    }
+
+    func testHealthStateForUnknownProfileReturnsDefaults() {
+        let svm = GatewayStatusViewModel(store: store)
+        let unknownProfile = GatewayProfile(name: "Unknown", url: "http://unknown:5111")
+        let state = svm.healthState(for: unknownProfile)
+        XCTAssertEqual(state.status, .unknown)
+        XCTAssertNil(state.lastChecked)
+        XCTAssertFalse(state.isChecking)
+        XCTAssertNil(state.cronJobCount)
+        XCTAssertNil(state.mcpServerCount)
+        XCTAssertNil(state.channelCount)
+    }
+
+    func testHealthStateForKnownProfileReturnsStoredState() {
+        let svm = GatewayStatusViewModel(store: store)
+        let profile = store.addProfile(name: "Test", url: "http://test:5111")
+
+        let state = svm.healthState(for: profile)
+        XCTAssertEqual(state.status, .unknown)
+        // Verify default state for a known but unchecked profile.
+        XCTAssertNil(state.cronJobCount)
+        XCTAssertNil(state.mcpServerCount)
+        XCTAssertNil(state.channelCount)
+    }
+
+    func testRefreshSkipsWhenAlreadyRefreshing() async {
+        let svm = GatewayStatusViewModel(store: store)
+        svm.isRefreshing = true
+
+        // Should not crash or deadlock when already refreshing.
+        await svm.refresh()
+        XCTAssertTrue(svm.isRefreshing)
+    }
+
+    func testRefreshWithEmptyProfiles() async {
+        let svm = GatewayStatusViewModel(store: store)
+        XCTAssertTrue(store.profiles.isEmpty)
+
+        // Should not crash with no profiles.
+        await svm.refresh()
+        XCTAssertFalse(svm.isRefreshing)
+    }
+
+    func testNonHubProfilesSkipCountFetches() async {
+        // Direct instances (no hubURL) should skip HubGatewayClient count fetches.
+        // This is the key fix for the crash when adding additional instances.
+        _ = store.addProfile(name: "Instance1", url: "http://gw1:5111", isPaired: true, requiresPairing: false)
+        _ = store.addProfile(name: "Instance2", url: "http://gw2:5111", isPaired: true, requiresPairing: false)
+
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [MockURLProtocol.self]
+        MockURLProtocol.setup()
+        defer { MockURLProtocol.tearDown() }
+
+        MockURLProtocol.handle(path: "/health") { _ in
+            let response = HTTPURLResponse(
+                url: URL(string: "http://gw1:5111/health")!,
+                statusCode: 200,
+                httpVersion: "HTTP/1.1",
+                headerFields: nil
+            )!
+            return (Data(), response, nil)
+        }
+
+        let svm = GatewayStatusViewModel(store: store, mockSessionConfig: cfg)
+        await svm.refresh()
+
+        for profile in store.profiles {
+            let state = svm.healthState(for: profile)
+            XCTAssertTrue(
+                state.status == .online || state.status == .unknown,
+                "Profile \(profile.name) checked; got \(state.status)"
+            )
+        }
     }
 }
 

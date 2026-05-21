@@ -60,6 +60,7 @@ final class PairingViewModel {
         }
     }
 
+    // periphery:ignore - reserved for future UI unpair action
     func unpair() {
         KeychainService.deleteToken(for: appModel.gatewayURL)
         Task { await client.setToken(nil) }

@@ -21,7 +21,6 @@
 		47572B62D6FAA064E7739302 /* ChannelStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E52636F01842BCE0ADE456 /* ChannelStatusViewModel.swift */; };
 		4BD739FDD3C205F15A17FDFA /* NullHubModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46DF24F0C9BF478AAB6FEB2B /* NullHubModels.swift */; };
 		4C0AC42B91F7ED0360B8D394 /* CronJobListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86331E234CC107BD5471DBE7 /* CronJobListView.swift */; };
-		51D91DC2B8D5B19632AC55EB /* TaskHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC103F8A268D8281BA34B60 /* TaskHistoryView.swift */; };
 		599CCF57DCC74EEA49AAF9B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A6CAC6F74BA19DB8816F4981 /* Assets.xcassets */; };
 		5D73F4DDEED905D5CF2BC932 /* ServerCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B973FAF15D52F395667BD0 /* ServerCardTests.swift */; };
 		6179FF6E2B511CEE18FDDD85 /* AddGatewaySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B696F053AE53239E808A6C /* AddGatewaySheet.swift */; };
@@ -43,7 +42,6 @@
 		95B6DB68141F596399C77651 /* NullClawUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389FFF4C9F827DF9023DCC05 /* NullClawUITests.swift */; };
 		9BC494860EB9CB61196054F6 /* GatewayStatusViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6FF266F4DF07E644B41C5B /* GatewayStatusViewModel.swift */; };
 		9C631EBAF85AB01EFF8357A4 /* GatewayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F344154517C845148851E370 /* GatewayStore.swift */; };
-		9C894E397E1CBEC120B4B713 /* ErrorPresentationModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF549B4B1840371EC46F8E72 /* ErrorPresentationModifier.swift */; };
 		9D033CE1A65D7DEE6DF18DB7 /* HubGatewayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AFE5D11003AAAD1FB628DC5 /* HubGatewayClient.swift */; };
 		9F8D181DB8550960405D40FB /* InstanceGatewayClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF3E04A7E84BDAB4802A25C /* InstanceGatewayClientTests.swift */; };
 		A49516912E3F7ACE2517EF0A /* ServerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54DAFB37DE546D95AF604D82 /* ServerCard.swift */; };
@@ -54,13 +52,10 @@
 		AD3D252E3AB29E03F2448155 /* ConversationRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F27D4DC37FD7A7C678D285C /* ConversationRecord.swift */; };
 		B1385651D9270DEEBB23A964 /* MockGatewayServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E99AF5B96CC9B00B4CBC178 /* MockGatewayServer.swift */; };
 		BC2D495D8A10C9D48248DA98 /* A2AMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CDB41C5CC7A06B29FDE57D /* A2AMessage.swift */; };
-		BDC30F6F064666E142A7B659 /* GatewayDiscoveryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20E2AF78D093919B0B7F6CBB /* GatewayDiscoveryModel.swift */; };
 		BF6BF9F70C3A673FF4F942B1 /* NullClawUIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB97A87EAE309CF7956ACD26 /* NullClawUIApp.swift */; };
 		C02F8A78AFC103AE612E73E7 /* AgentCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAA0E8EAD82E62F5C960BD12 /* AgentCard.swift */; };
 		C2DB2FBA3016FB9FE2E8BC6E /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5F1680AE856C6B5FFD06B6 /* MockURLProtocol.swift */; };
-		C304C89D62CB04085DA17B05 /* UsageStatsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83CF4650EBD6DFAF9ABF6A35 /* UsageStatsViewModel.swift */; };
 		C57F57B86021BA3957A4685F /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A727AFB0435F24F2346AE65C /* KeychainService.swift */; };
-		C9E05A0E9F816B315DDF8438 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4736E9977F2277469617689 /* SearchView.swift */; };
 		C9F21BCC5224D6A98DC17D83 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03240766199909EB8710D1B /* ChatViewModel.swift */; };
 		D02AE9E29B1FE8B2440CA453 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A2F5B1789710AF160D8545 /* GlassCard.swift */; };
 		D23C482B93FE42E5E3DAE15C /* HubLiveIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDD987662F57D872D9394DB /* HubLiveIntegrationTests.swift */; };
@@ -68,7 +63,6 @@
 		D75CBFE6DF5E536A36426C80 /* CronJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B541BEB81F62E4F0D3174FA /* CronJob.swift */; };
 		E34903E6B75DA6257B1B744B /* AgentConfigViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E4594106CAF9DA79BA54D9 /* AgentConfigViewModel.swift */; };
 		E390C63B70E3EC21DF66031A /* GatewayHealthMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 365CA62CBAA7AAF0E02CD13C /* GatewayHealthMonitor.swift */; };
-		E72EE619A9FEA20B89F5C6F7 /* UsageStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1D652BD8347ECC53AF95ED /* UsageStatsView.swift */; };
 		E753F6E9FC6FFF5AE730C221 /* MCPServerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0D42D8C051F88A64F2D2306 /* MCPServerListView.swift */; };
 		EB037840C8BE017C749CF641 /* Color+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB65EF8F15ADAB9A96D4C6AC /* Color+Extensions.swift */; };
 		F0E93E306CD7085B0A883696 /* RestApiModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089D59695295ADA15F58B920 /* RestApiModels.swift */; };
@@ -103,10 +97,8 @@
 		1CBCCF753A35118FA04B34D6 /* ConversationHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationHistoryView.swift; sourceTree = "<group>"; };
 		1DA6BE2A94E2F3A870ADB7DE /* NullClawUIUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NullClawUIUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1DDD987662F57D872D9394DB /* HubLiveIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubLiveIntegrationTests.swift; sourceTree = "<group>"; };
-		20E2AF78D093919B0B7F6CBB /* GatewayDiscoveryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayDiscoveryModel.swift; sourceTree = "<group>"; };
 		2211EF38611CF618453B2921 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		2572F306BB7A638DC44C3B38 /* PairingStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingStep.swift; sourceTree = "<group>"; };
-		2A1D652BD8347ECC53AF95ED /* UsageStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageStatsView.swift; sourceTree = "<group>"; };
 		354198F01B07BCCD5083AA9A /* MCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServer.swift; sourceTree = "<group>"; };
 		365CA62CBAA7AAF0E02CD13C /* GatewayHealthMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayHealthMonitor.swift; sourceTree = "<group>"; };
 		389FFF4C9F827DF9023DCC05 /* NullClawUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NullClawUITests.swift; sourceTree = "<group>"; };
@@ -131,11 +123,9 @@
 		74207CFB19C11BAB4C15394D /* ServersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServersView.swift; sourceTree = "<group>"; };
 		781310874638AA2C077CA4C8 /* NullClawUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NullClawUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7CC1A87698B2B35470BAFF5D /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		83CF4650EBD6DFAF9ABF6A35 /* UsageStatsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageStatsViewModel.swift; sourceTree = "<group>"; };
 		86331E234CC107BD5471DBE7 /* CronJobListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CronJobListView.swift; sourceTree = "<group>"; };
 		88ED5266659C47BAC9C7D75B /* InstanceGatewayClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceGatewayClient.swift; sourceTree = "<group>"; };
 		8A879BA976476DF9DECFFA87 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		8AC103F8A268D8281BA34B60 /* TaskHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskHistoryView.swift; sourceTree = "<group>"; };
 		926834C39C09BF5AAA1D0A4C /* AgentConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentConfigView.swift; sourceTree = "<group>"; };
 		93B696F053AE53239E808A6C /* AddGatewaySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddGatewaySheet.swift; sourceTree = "<group>"; };
 		94DC885F054A771E27A3B26C /* UsageStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageStats.swift; sourceTree = "<group>"; };
@@ -148,7 +138,6 @@
 		B3C9B668A10A66138C052549 /* NullClawUIUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NullClawUIUITests.swift; sourceTree = "<group>"; };
 		B4032AFE76A27F5FD468B17B /* HubGatewayClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubGatewayClientTests.swift; sourceTree = "<group>"; };
 		BAA0E8EAD82E62F5C960BD12 /* AgentCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCard.swift; sourceTree = "<group>"; };
-		BF549B4B1840371EC46F8E72 /* ErrorPresentationModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorPresentationModifier.swift; sourceTree = "<group>"; };
 		BFB420D6138B0E0D5CAF48C9 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		C07123A861DCC536C98ED37C /* GatewayProfileMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayProfileMigrationTests.swift; sourceTree = "<group>"; };
 		C3676F3ED76C5DC7065C17E9 /* GatewayNetworking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayNetworking.swift; sourceTree = "<group>"; };
@@ -160,7 +149,6 @@
 		D7E52636F01842BCE0ADE456 /* ChannelStatusViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelStatusViewModel.swift; sourceTree = "<group>"; };
 		DC0B30D53490016D2D90C7D8 /* NullClawUI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NullClawUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DF060F24BF32E8FC544665E2 /* TestFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestFixtures.swift; sourceTree = "<group>"; };
-		E4736E9977F2277469617689 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		EB97A87EAE309CF7956ACD26 /* NullClawUIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NullClawUIApp.swift; sourceTree = "<group>"; };
 		F0D42D8C051F88A64F2D2306 /* MCPServerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServerListView.swift; sourceTree = "<group>"; };
 		F344154517C845148851E370 /* GatewayStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatewayStore.swift; sourceTree = "<group>"; };
@@ -191,7 +179,6 @@
 		58BC0FCE79BB82A9C1046704 /* Networking */ = {
 			isa = PBXGroup;
 			children = (
-				20E2AF78D093919B0B7F6CBB /* GatewayDiscoveryModel.swift */,
 				365CA62CBAA7AAF0E02CD13C /* GatewayHealthMonitor.swift */,
 				C3676F3ED76C5DC7065C17E9 /* GatewayNetworking.swift */,
 				4AFE5D11003AAAD1FB628DC5 /* HubGatewayClient.swift */,
@@ -223,7 +210,6 @@
 				5EAB6F0E62EA0E0D6FC34708 /* AppModel.swift */,
 				FB65EF8F15ADAB9A96D4C6AC /* Color+Extensions.swift */,
 				550E418EF7CAB589E16FF6BA /* DesignTokens.swift */,
-				BF549B4B1840371EC46F8E72 /* ErrorPresentationModifier.swift */,
 				F344154517C845148851E370 /* GatewayStore.swift */,
 				EB97A87EAE309CF7956ACD26 /* NullClawUIApp.swift */,
 			);
@@ -267,12 +253,9 @@
 				D7A2F5B1789710AF160D8545 /* GlassCard.swift */,
 				72DA2CB9C003C8025B742C7D /* MainTabView.swift */,
 				F0D42D8C051F88A64F2D2306 /* MCPServerListView.swift */,
-				E4736E9977F2277469617689 /* SearchView.swift */,
 				54DAFB37DE546D95AF604D82 /* ServerCard.swift */,
 				74207CFB19C11BAB4C15394D /* ServersView.swift */,
 				8A879BA976476DF9DECFFA87 /* SettingsView.swift */,
-				8AC103F8A268D8281BA34B60 /* TaskHistoryView.swift */,
-				2A1D652BD8347ECC53AF95ED /* UsageStatsView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -313,7 +296,6 @@
 				3AE2EE50008411F35D2BA39A /* GatewayViewModel.swift */,
 				43D18F96C48C0F9087431E70 /* MCPServerViewModel.swift */,
 				4F8CB403BDF599230258A9D2 /* PairingViewModel.swift */,
-				83CF4650EBD6DFAF9ABF6A35 /* UsageStatsViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -560,9 +542,7 @@
 				84691A62A851F7883071C557 /* CronJobViewModel.swift in Sources */,
 				3B3653130DED08CAD5003B58 /* DesignTokens.swift in Sources */,
 				7AEEF479BF9B4A9E5E7331E9 /* EditGatewaySheet.swift in Sources */,
-				9C894E397E1CBEC120B4B713 /* ErrorPresentationModifier.swift in Sources */,
 				8F596238C2098F061B50771A /* GatewayDetailView.swift in Sources */,
-				BDC30F6F064666E142A7B659 /* GatewayDiscoveryModel.swift in Sources */,
 				E390C63B70E3EC21DF66031A /* GatewayHealthMonitor.swift in Sources */,
 				D71447C606F71C5DF82673EA /* GatewayNetworking.swift in Sources */,
 				A5338296196C1D18DD564955 /* GatewayPairSheet.swift in Sources */,
@@ -583,14 +563,10 @@
 				392E29C478207D29EEAA56CD /* PairingStep.swift in Sources */,
 				3C2A8EFD8AD5ADD4F5FBA7C9 /* PairingViewModel.swift in Sources */,
 				F0E93E306CD7085B0A883696 /* RestApiModels.swift in Sources */,
-				C9E05A0E9F816B315DDF8438 /* SearchView.swift in Sources */,
 				A49516912E3F7ACE2517EF0A /* ServerCard.swift in Sources */,
 				F8A8806F434F03E966B9A87D /* ServersView.swift in Sources */,
 				28869699CF261F74FE7E79C1 /* SettingsView.swift in Sources */,
-				51D91DC2B8D5B19632AC55EB /* TaskHistoryView.swift in Sources */,
 				784B5FB929DBF0D2E80C5330 /* UsageStats.swift in Sources */,
-				E72EE619A9FEA20B89F5C6F7 /* UsageStatsView.swift in Sources */,
-				C304C89D62CB04085DA17B05 /* UsageStatsViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

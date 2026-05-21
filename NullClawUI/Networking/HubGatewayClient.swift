@@ -22,6 +22,7 @@ actor HubGatewayClient {
 
     // MARK: Configuration
 
+    // periphery:ignore - part of actor API contract; not called from main target
     func setToken(_ token: String?) {
         bearerToken = token.flatMap { $0.isEmpty ? nil : $0 }
     }
@@ -32,6 +33,7 @@ actor HubGatewayClient {
 
     // MARK: Health
 
+    // periphery:ignore - part of actor API contract; not called from main target
     func checkHealth() async throws {
         let url = baseURL.appendingPathComponent("health")
         let req = try makeRequest(url: url, method: "GET", authenticated: false)
@@ -51,6 +53,7 @@ actor HubGatewayClient {
 
     // MARK: Instance Discovery
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func listInstances() async throws -> [String: [String: NullHubInstanceSummary]] {
         let url = baseURL.appendingPathComponent("api/instances")
         let req = try makeRequest(url: url, method: "GET", authenticated: bearerToken != nil)
@@ -60,6 +63,7 @@ actor HubGatewayClient {
         return envelope.instances
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func listComponents() async throws -> [NullHubComponentInfo] {
         let url = baseURL.appendingPathComponent("api/components")
         let req = try makeRequest(url: url, method: "GET", authenticated: bearerToken != nil)
@@ -69,6 +73,7 @@ actor HubGatewayClient {
         return envelope.components
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func getComponentManifest(name: String) async throws -> Data {
         let path = "api/components/\(name)/manifest"
         let url = baseURL.appendingPathComponent(path)
@@ -128,6 +133,7 @@ actor HubGatewayClient {
         )
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func unsetConfig(instance: String, component: String, path: String) async throws {
         _ = try await postData(
             instance: instance, component: component, subpath: "config-unset",
@@ -139,6 +145,7 @@ actor HubGatewayClient {
         try await postData(instance: instance, component: component, subpath: "config-reload")
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func validateConfig(instance: String, component: String) async throws -> Data {
         try await postData(instance: instance, component: component, subpath: "config-validate")
     }
@@ -167,6 +174,7 @@ actor HubGatewayClient {
         return try decode(CronResult.self, from: data).job
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func getCronJob(instance: String, component: String, id: String) async throws -> CronJob {
         let data = try await getData(instance: instance, component: component, subpath: "cron/\(id)")
         struct CronResult: Decodable { let job: CronJob }
@@ -204,6 +212,7 @@ actor HubGatewayClient {
 
     // MARK: Skills (typed convenience)
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func listSkills(instance: String, component: String) async throws -> [ApiSkillInfo] {
         let data = try await getData(instance: instance, component: component, subpath: "skills")
         return try decode([ApiSkillInfo].self, from: data)
@@ -211,22 +220,26 @@ actor HubGatewayClient {
 
     // MARK: History
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func listHistory(instance: String, component: String) async throws -> Data {
         try await getData(instance: instance, component: component, subpath: "history")
     }
 
     // MARK: Doctor / Capabilities
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func getDoctor(instance: String, component: String) async throws -> Data {
         try await getData(instance: instance, component: component, subpath: "doctor")
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func getCapabilities(instance: String, component: String) async throws -> Data {
         try await getData(instance: instance, component: component, subpath: "capabilities")
     }
 
     // MARK: Usage
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func getInstanceUsage(instance: String, component: String, window: String = "24h") async throws -> Data {
         let url = instanceURL(instance: instance, component: component, subpath: "usage")
         var comps = URLComponents(url: url, resolvingAgainstBaseURL: false)!

@@ -2,6 +2,7 @@ import Foundation
 
 // MARK: - REST Admin API Response Types
 
+// periphery:ignore
 /// Response from GET /api/status
 struct ApiStatusResponse: Decodable {
     let version: String
@@ -35,6 +36,7 @@ struct ApiProviderInfo: Decodable {
     let hasKey: Bool
 }
 
+// periphery:ignore
 /// Response from GET /api/channels
 struct ApiChannelInfo: Decodable {
     let type: String
@@ -43,6 +45,7 @@ struct ApiChannelInfo: Decodable {
     let status: String
 }
 
+// periphery:ignore
 /// Response from GET /api/channels/:name
 struct ApiChannelDetail: Decodable {
     let type: String
@@ -55,6 +58,7 @@ struct ApiChannelAccount: Decodable {
     let configured: Bool
 }
 
+// periphery:ignore
 /// Response from GET /api/mcp
 struct ApiMCPServerInfo: Decodable {
     let name: String
@@ -62,6 +66,7 @@ struct ApiMCPServerInfo: Decodable {
     let command: String
 }
 
+// periphery:ignore
 /// Response from GET /api/mcp/:name
 struct ApiMCPServerDetail: Decodable {
     let name: String
@@ -80,6 +85,7 @@ struct ApiDoctorComponent: Decodable {
     let lastError: String?
 }
 
+// periphery:ignore
 struct ApiDoctorResponse: Decodable {
     let pid: Int
     let uptimeSeconds: Int
@@ -97,6 +103,7 @@ struct ApiCapabilityChannel: Decodable {
     let configuredCount: Int
 }
 
+// periphery:ignore
 struct ApiCapabilitiesResponse: Decodable {
     let version: String
     let activeMemoryBackend: String
@@ -105,6 +112,7 @@ struct ApiCapabilitiesResponse: Decodable {
 
 // MARK: - Models (GET /api/models/:name)
 
+// periphery:ignore
 struct ApiModelDetail: Decodable {
     let name: String
     let canonicalProvider: String
@@ -121,6 +129,7 @@ struct ApiSkillInfo: Decodable {
     let enabled: Bool?
 }
 
+// periphery:ignore
 struct ApiSkillsResponse: Decodable {
     let outputDir: String
     let skills: [ApiSkillInfo]
@@ -136,6 +145,7 @@ struct ApiCronRunEntry: Decodable {
     let output: String?
 }
 
+// periphery:ignore
 struct ApiCronRunsResponse: Decodable {
     let jobId: String
     let runs: [ApiCronRunEntry]
@@ -151,11 +161,13 @@ struct ApiAgentSessionSummary: Decodable {
     let lastMessageAt: String?
 }
 
+// periphery:ignore
 struct ApiAgentSessionsResponse: Decodable {
     let sessions: [ApiAgentSessionSummary]
     let total: Int
 }
 
+// periphery:ignore
 /// Response from POST /api/agent (blocking chat turn)
 struct ApiAgentTurnResponse: Decodable {
     let session: String
@@ -175,18 +187,21 @@ struct ApiMemoryEntry: Decodable {
     let score: Double?
 }
 
+// periphery:ignore
 struct ApiMemoryListResponse: Decodable {
     let entries: [ApiMemoryEntry]
     let total: Int?
     let backend: String?
 }
 
+// periphery:ignore
 struct ApiMemorySearchResponse: Decodable {
     let entries: [ApiMemoryEntry]
     let total: Int
     let backend: String?
 }
 
+// periphery:ignore
 struct ApiMemoryStatsResponse: Decodable {
     let backend: String
     let count: Int
@@ -207,10 +222,12 @@ struct ApiHistorySession: Decodable {
     let lastMessageAt: String?
 }
 
+// periphery:ignore
 struct ApiHistoryListResponse: Decodable {
     let sessions: [ApiHistorySession]
 }
 
+// periphery:ignore
 struct ApiHistoryDetailResponse: Decodable {
     let sessionId: String
     let messages: [ApiHistoryMessage]
@@ -221,6 +238,7 @@ struct ApiHistoryDetailResponse: Decodable {
 
 // MARK: - Config Reload/Validate response
 
+// periphery:ignore
 struct ApiConfigReloadResponse: Decodable {
     let valid: Bool
     let requiresRestart: Bool?
@@ -283,6 +301,7 @@ struct AnyCodable: Codable {
     }
 }
 
+// periphery:ignore
 /// A type-erased Encodable wrapper for config mutation values.
 struct AnyEncodable: Encodable {
     let value: Any

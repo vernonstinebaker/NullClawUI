@@ -107,6 +107,59 @@ final class GatewayProfileMigrationTests: XCTestCase {
         XCTAssertNil(retrieved)
     }
 
+    // MARK: - Multi-Instance Edge Cases
+
+    @MainActor
+    func testAddProfileReturnsContextTrackedObject() {
+        let context = newContext()
+        let store = GatewayStore(context: context)
+
+        let p1 = store.addProfile(name: "First", url: "http://gw1:5111")
+        let stored1 = store.profiles.first(where: { $0.id == p1.id })
+        XCTAssertNotNil(stored1)
+        // Must be the same object (SwiftData identity map).
+        XCTAssertTrue(stored1 === p1)
+
+        let p2 = store.addProfile(name: "Second", url: "http://gw2:5111")
+        let stored2 = store.profiles.first(where: { $0.id == p2.id })
+        XCTAssertNotNil(stored2)
+        XCTAssertTrue(stored2 === p2)
+    }
+
+    @MainActor
+    func testAddProfileThenActivateReloadsCorrectURL() {
+        let context = newContext()
+        let store = GatewayStore(context: context)
+
+        let p1 = store.addProfile(name: "First", url: "http://gw1:5111")
+        let p2 = store.addProfile(name: "Second", url: "http://gw2:5111")
+
+        // Activate the second profile.
+        store.activate(id: p2.id)
+        XCTAssertEqual(store.activeURL, "http://gw2:5111")
+        XCTAssertEqual(store.activeProfile?.url, "http://gw2:5111")
+
+        // Activate back to the first.
+        store.activate(id: p1.id)
+        XCTAssertEqual(store.activeURL, "http://gw1:5111")
+    }
+
+    @MainActor
+    func testInstanceURLDefaultsToURL() {
+        let context = newContext()
+        let profile = GatewayProfile(name: "Test", url: "http://test:5111")
+        context.insert(profile)
+
+        // instanceURL must default to url (backward compatibility).
+        XCTAssertEqual(profile.instanceURL, "http://test:5111")
+
+        // Explicit instanceURL should NOT be overridden.
+        let profile2 = GatewayProfile(name: "Explicit", url: "http://hub:19800", instanceURL: "http://instance:5111")
+        context.insert(profile2)
+        XCTAssertEqual(profile2.instanceURL, "http://instance:5111")
+        XCTAssertNotEqual(profile2.instanceURL, profile2.url)
+    }
+
     func testHubTokenIsolationFromInstanceToken() throws {
         let hubURL = "http://localhost:19800"
         let instanceURL = "http://localhost:5111"

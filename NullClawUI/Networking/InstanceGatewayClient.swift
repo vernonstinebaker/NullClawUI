@@ -17,6 +17,7 @@ actor InstanceGatewayClient {
     private var sseSession: URLSession
 
     private let decoder: JSONDecoder = GatewayNetworking.snakeCaseDecoder()
+    // periphery:ignore - reserved for future encode calls
     private let encoder: JSONEncoder = GatewayNetworking.snakeCaseEncoder()
     /// Dedicated encoder for JSON-RPC A2A methods that strictly require camelCase.
     private let a2aEncoder: JSONEncoder = GatewayNetworking.camelCaseEncoder()
@@ -201,505 +202,12 @@ actor InstanceGatewayClient {
         }
     }
 
-    // MARK: - Phase 15+: Cron Jobs (REST)
-
-    /// GET /cron — List all live scheduler jobs (legacy endpoint).
-    func listCronJobsLegacy() async throws -> [CronJob] {
-        let url = baseURL.appendingPathComponent("cron")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response)
-        return try decode([CronJob].self, from: data)
-    }
-
-    /// POST /cron/add — Add a new cron job (legacy endpoint).
-    func addCronJobLegacy(_ params: CronJobAddParams) async throws -> CronJob {
-        let url = baseURL.appendingPathComponent("cron/add")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(params)
-        let (data, response) = try await session.data(for: req)
-        try validate(response)
-        return try decode(CronJob.self, from: data)
-    }
-
-    /// POST /cron/remove — Remove a cron job by id (legacy endpoint).
-    func removeCronJobLegacy(id: String) async throws {
-        let url = baseURL.appendingPathComponent("cron/remove")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(CronJobIDParams(id: id))
-        let (_, response) = try await session.data(for: req)
-        try validate(response)
-    }
-
-    /// POST /cron/pause — Pause a cron job (legacy endpoint).
-    func pauseCronJobLegacy(id: String) async throws {
-        let url = baseURL.appendingPathComponent("cron/pause")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(CronJobIDParams(id: id))
-        let (_, response) = try await session.data(for: req)
-        try validate(response)
-    }
-
-    /// POST /cron/resume — Resume a cron job (legacy endpoint).
-    func resumeCronJobLegacy(id: String) async throws {
-        let url = baseURL.appendingPathComponent("cron/resume")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(CronJobIDParams(id: id))
-        let (_, response) = try await session.data(for: req)
-        try validate(response)
-    }
-
-    /// POST /cron/update — Partially update a cron job (legacy endpoint).
-    func updateCronJobLegacy(_ params: CronJobUpdateParams) async throws {
-        let url = baseURL.appendingPathComponent("cron/update")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(params)
-        let (_, response) = try await session.data(for: req)
-        try validate(response)
-    }
-
-    // MARK: - REST Admin API (/api/*)
-
-    /// Typed wrapper used by `apiConfigObjectValue(path:as:)` to extract the `value`
-    /// field from a GET /api/config response envelope.
-    private struct ConfigValueOf<T: Decodable>: Decodable {
-        let value: T
-    }
-
-    /// Decodes an /api/* response envelope, throwing `GatewayError.apiError` on failure.
-    private func decodeEnvelope<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
-        try GatewayNetworking.decodeEnvelope(type, from: data, using: decoder)
-    }
-
-    /// Decodes an /api/* response envelope where the data is an array.
-    private func decodeArrayEnvelope<T: Decodable>(_ type: T.Type, from data: Data) throws -> [T] {
-        try GatewayNetworking.decodeArrayEnvelope(type, from: data, using: decoder)
-    }
-
-    // MARK: Status, Doctor & Capabilities
-
-    /// GET /api/status — System status, uptime, health components.
-    func apiStatus() async throws -> ApiStatusResponse {
-        let url = baseURL.appendingPathComponent("api/status")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiStatusResponse.self, from: data)
-    }
-
-    /// GET /api/doctor — Deep per-component health report with timestamps and restart counts.
-    func apiDoctor() async throws -> ApiDoctorResponse {
-        let url = baseURL.appendingPathComponent("api/doctor")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiDoctorResponse.self, from: data)
-    }
-
-    /// GET /api/capabilities — Runtime capability flags and channel availability matrix.
-    func apiCapabilities() async throws -> ApiCapabilitiesResponse {
-        let url = baseURL.appendingPathComponent("api/capabilities")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiCapabilitiesResponse.self, from: data)
-    }
-
-    // MARK: Config (cont.)
-
-    /// GET /api/config?path=<dotted.path> — Read a single config value.
-    func apiConfigValue(path: String) async throws -> ConfigValueResponse {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("api/config"),
-            resolvingAgainstBaseURL: false
-        )!
-        components.queryItems = [URLQueryItem(name: "path", value: path)]
-        guard let url = components.url else { throw GatewayError.invalidURL }
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ConfigValueResponse.self, from: data)
-    }
-
-    /// GET /api/config?path=<dotted.path> — Decodes the 'value' field directly into T.
-    /// Use this when the config value is a known struct (e.g. AgentConfigPayload, AutonomyConfigPayload).
-    func apiConfigObjectValue<T: Decodable>(path: String, as type: T.Type) async throws -> T {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("api/config"),
-            resolvingAgainstBaseURL: false
-        )!
-        components.queryItems = [URLQueryItem(name: "path", value: path)]
-        guard let url = components.url else { throw GatewayError.invalidURL }
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        // The envelope shape is: {"success":true,"data":{"path":"...","value":{...}}}
-        // Peel off the outer ApiEnvelope then decode "value" as T.
-        // Wrap any DecodingError (e.g. null value for unknown path) into GatewayError.decodingError.
-        do {
-            let inner = try decodeEnvelope(ConfigValueOf<T>.self, from: data)
-            return inner.value
-        } catch let e as GatewayError {
-            throw e
-        } catch {
-            throw GatewayError.decodingError(underlying: error)
-        }
-    }
-
-    /// GET /api/models — Available providers and default model.
-    func apiModels() async throws -> ApiModelsResponse {
-        let url = baseURL.appendingPathComponent("api/models")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiModelsResponse.self, from: data)
-    }
-
-    // MARK: Cron (REST Admin API)
-
-    /// GET /api/cron — List all scheduled jobs (envelope-wrapped).
-    func apiListCronJobs() async throws -> [CronJob] {
-        let url = baseURL.appendingPathComponent("api/cron")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeArrayEnvelope(CronJob.self, from: data)
-    }
-
-    /// POST /api/cron — Create a new cron job.
-    func apiCreateCronJob(_ params: CronJobAddParams) async throws -> CronJob {
-        let url = baseURL.appendingPathComponent("api/cron")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(params)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(CronJob.self, from: data)
-    }
-
-    /// POST /api/cron/once — Create a one-shot delayed job.
-    func apiCreateCronJobOnce(_ params: CronJobAddParams) async throws -> CronJob {
-        let url = baseURL.appendingPathComponent("api/cron/once")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode(params)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(CronJob.self, from: data)
-    }
-
-    /// POST /api/cron/:id/run — Trigger immediate run.
-    func apiRunCronJob(id: String) async throws {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)/run")
-        let req = try makeRequest(url: url, method: "POST", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    /// POST /api/cron/:id/pause — Pause a cron job.
-    func apiPauseCronJob(id: String) async throws {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)/pause")
-        let req = try makeRequest(url: url, method: "POST", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    /// POST /api/cron/:id/resume — Resume a cron job.
-    func apiResumeCronJob(id: String) async throws {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)/resume")
-        let req = try makeRequest(url: url, method: "POST", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    /// PATCH /api/cron/:id — Partially update a cron job.
-    func apiUpdateCronJob(id: String, _ params: CronJobUpdateParams) async throws {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)")
-        var req = try makeRequest(url: url, method: "PATCH", authenticated: true)
-        req.httpBody = try encoder.encode(params)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    /// DELETE /api/cron/:id — Delete a cron job.
-    func apiDeleteCronJob(id: String) async throws {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)")
-        let req = try makeRequest(url: url, method: "DELETE", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    // MARK: Channels
-
-    /// GET /api/channels — List all configured channels with status.
-    func apiListChannels() async throws -> [ApiChannelInfo] {
-        let url = baseURL.appendingPathComponent("api/channels")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeArrayEnvelope(ApiChannelInfo.self, from: data)
-    }
-
-    /// GET /api/channels/:name — Get detail for a specific channel type.
-    func apiGetChannel(name: String) async throws -> ApiChannelDetail {
-        let url = baseURL.appendingPathComponent("api/channels/\(name)")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiChannelDetail.self, from: data)
-    }
-
-    // MARK: MCP Servers
-
-    /// GET /api/mcp — List all configured MCP servers.
-    func apiListMCPServers() async throws -> [ApiMCPServerInfo] {
-        let url = baseURL.appendingPathComponent("api/mcp")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeArrayEnvelope(ApiMCPServerInfo.self, from: data)
-    }
-
-    /// GET /api/mcp/:name — Get detail for a specific MCP server.
-    func apiGetMCPServer(name: String) async throws -> ApiMCPServerDetail {
-        let url = baseURL.appendingPathComponent("api/mcp/\(name)")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiMCPServerDetail.self, from: data)
-    }
-
-    // MARK: Config Mutation
-
-    /// PATCH /api/config — Set a config value at a dotted path.
-    func apiSetConfigValue(path: String, value: some Encodable) async throws {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("api/config"),
-            resolvingAgainstBaseURL: false
-        )!
-        components.queryItems = [URLQueryItem(name: "path", value: path)]
-        guard let url = components.url else { throw GatewayError.invalidURL }
-        var req = try makeRequest(url: url, method: "PATCH", authenticated: true)
-        req.httpBody = try encoder.encode(["value": value])
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    /// DELETE /api/config — Unset a config value at a dotted path.
-    func apiUnsetConfigValue(path: String) async throws {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("api/config"),
-            resolvingAgainstBaseURL: false
-        )!
-        components.queryItems = [URLQueryItem(name: "path", value: path)]
-        guard let url = components.url else { throw GatewayError.invalidURL }
-        let req = try makeRequest(url: url, method: "DELETE", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    /// POST /api/config/reload — Hot-reload config from disk.
-    func apiReloadConfig() async throws -> ApiConfigReloadResponse {
-        let url = baseURL.appendingPathComponent("api/config/reload")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode([String: String]()) // endpoint requires a body
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiConfigReloadResponse.self, from: data)
-    }
-
-    /// POST /api/config/validate — Validate config without applying.
-    func apiValidateConfig() async throws -> ApiConfigReloadResponse {
-        let url = baseURL.appendingPathComponent("api/config/validate")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        req.httpBody = try encoder.encode([String: String]()) // endpoint requires a body
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiConfigReloadResponse.self, from: data)
-    }
-
-    // MARK: Models (cont.)
-
-    /// GET /api/models/:name — Get detail for a specific model.
-    func apiGetModel(name: String) async throws -> ApiModelDetail {
-        let url = baseURL.appendingPathComponent("api/models/\(name)")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiModelDetail.self, from: data)
-    }
-
-    // MARK: Cron (cont.)
-
-    /// GET /api/cron/:id — Get detail for a single scheduled job.
-    func apiGetCronJob(id: String) async throws -> CronJob {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(CronJob.self, from: data)
-    }
-
-    /// GET /api/cron/:id/runs — Run history for a specific scheduled job.
-    func apiCronJobRuns(id: String) async throws -> ApiCronRunsResponse {
-        let url = baseURL.appendingPathComponent("api/cron/\(id)/runs")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiCronRunsResponse.self, from: data)
-    }
-
-    // MARK: Skills
-
-    /// GET /api/skills — List installed skills and their output directory.
-    func apiListSkills() async throws -> ApiSkillsResponse {
-        let url = baseURL.appendingPathComponent("api/skills")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiSkillsResponse.self, from: data)
-    }
-
-    /// GET /api/skills/:name — Get detail for a specific skill.
-    func apiGetSkill(name: String) async throws -> ApiSkillInfo {
-        let url = baseURL.appendingPathComponent("api/skills/\(name)")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiSkillInfo.self, from: data)
-    }
-
-    /// DELETE /api/skills/:name — Uninstall a skill.
-    func apiDeleteSkill(name: String) async throws {
-        let url = baseURL.appendingPathComponent("api/skills/\(name)")
-        let req = try makeRequest(url: url, method: "DELETE", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    // MARK: Agent Sessions
-
-    /// GET /api/agent/sessions — List all agent conversation sessions.
-    func apiListAgentSessions() async throws -> ApiAgentSessionsResponse {
-        let url = baseURL.appendingPathComponent("api/agent/sessions")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiAgentSessionsResponse.self, from: data)
-    }
-
-    /// POST /api/agent — Send a blocking agent chat turn.
-    func apiAgentChat(message: String, sessionId: String? = nil) async throws -> ApiAgentTurnResponse {
-        let url = baseURL.appendingPathComponent("api/agent")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        var body: [String: String] = ["message": message]
-        if let sid = sessionId { body["session_id"] = sid }
-        req.httpBody = try encoder.encode(body)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiAgentTurnResponse.self, from: data)
-    }
-
-    /// DELETE /api/agent/sessions/:id — Delete an agent session and its history.
-    func apiDeleteAgentSession(id: String) async throws {
-        let url = baseURL.appendingPathComponent("api/agent/sessions/\(id)")
-        let req = try makeRequest(url: url, method: "DELETE", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    // MARK: Memory
-
-    /// GET /api/memory — List memory entries with optional pagination.
-    func apiListMemory(limit: Int? = nil, offset: Int? = nil) async throws -> ApiMemoryListResponse {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("api/memory"),
-            resolvingAgainstBaseURL: false
-        )!
-        var items: [URLQueryItem] = []
-        if let l = limit { items.append(URLQueryItem(name: "limit", value: String(l))) }
-        if let o = offset { items.append(URLQueryItem(name: "offset", value: String(o))) }
-        if !items.isEmpty { components.queryItems = items }
-        guard let url = components.url else { throw GatewayError.invalidURL }
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiMemoryListResponse.self, from: data)
-    }
-
-    /// GET /api/memory/stats — Memory backend statistics (count, backend type).
-    func apiMemoryStats() async throws -> ApiMemoryStatsResponse {
-        let url = baseURL.appendingPathComponent("api/memory/stats")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiMemoryStatsResponse.self, from: data)
-    }
-
-    /// POST /api/memory/search — Semantic search over memory entries.
-    func apiSearchMemory(query: String, limit: Int? = nil) async throws -> ApiMemorySearchResponse {
-        let url = baseURL.appendingPathComponent("api/memory/search")
-        var req = try makeRequest(url: url, method: "POST", authenticated: true)
-        var body: [String: Any] = ["query": query]
-        if let l = limit { body["limit"] = l }
-        req.httpBody = try encoder.encode(body.mapValues { AnyEncodable($0) })
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiMemorySearchResponse.self, from: data)
-    }
-
-    /// GET /api/memory/:key — Get a specific memory entry by key.
-    func apiGetMemory(key: String) async throws -> ApiMemoryEntry {
-        let url = baseURL.appendingPathComponent("api/memory/\(key)")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiMemoryEntry.self, from: data)
-    }
-
-    /// DELETE /api/memory/:key — Delete a specific memory entry by key.
-    func apiDeleteMemory(key: String) async throws {
-        let url = baseURL.appendingPathComponent("api/memory/\(key)")
-        let req = try makeRequest(url: url, method: "DELETE", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-    }
-
-    // MARK: History
-
-    /// GET /api/history — List all agent conversation session summaries.
-    func apiListHistory() async throws -> ApiHistoryListResponse {
-        let url = baseURL.appendingPathComponent("api/history")
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiHistoryListResponse.self, from: data)
-    }
-
-    /// GET /api/history/:session_id — Get conversation history for a specific session.
-    func apiGetHistory(
-        sessionId: String,
-        limit: Int? = nil,
-        offset: Int? = nil
-    ) async throws -> ApiHistoryDetailResponse {
-        var components = URLComponents(
-            url: baseURL.appendingPathComponent("api/history/\(sessionId)"),
-            resolvingAgainstBaseURL: false
-        )!
-        var items: [URLQueryItem] = []
-        if let l = limit { items.append(URLQueryItem(name: "limit", value: String(l))) }
-        if let o = offset { items.append(URLQueryItem(name: "offset", value: String(o))) }
-        if !items.isEmpty { components.queryItems = items }
-        guard let url = components.url else { throw GatewayError.invalidURL }
-        let req = try makeRequest(url: url, method: "GET", authenticated: true)
-        let (data, response) = try await session.data(for: req)
-        try validate(response, data: data)
-        return try decodeEnvelope(ApiHistoryDetailResponse.self, from: data)
-    }
-
     // MARK: - Phase 5: Task History (JSON-RPC via POST /a2a)
 
     // Note: All task management methods are JSON-RPC, not REST.
     // Methods: tasks/list, tasks/get, tasks/cancel — all POSTed to /a2a.
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     func listTasks() async throws -> [TaskSummary] {
         guard pairingMode == .notRequired || bearerToken != nil else { throw GatewayError.unpaired }
         let rpc = JSONRPCRequest(
@@ -755,6 +263,7 @@ actor InstanceGatewayClient {
 
     // MARK: - Phase 16+: sendOneShot helper (used by config/status/cron ViewModels)
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     /// Sends a one-shot user prompt via `message/stream` and collects the complete reply text.
     /// Assembles `artifact-update` chunks in order; non-artifact events are ignored.
     /// Throws if the client is unpaired or the network call fails.
@@ -783,6 +292,7 @@ actor InstanceGatewayClient {
         return reply
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     /// Sends a one-shot user prompt via `message/send` (non-streaming) and collects
     /// the complete reply text from the returned task's artifacts.
     /// Bypasses SSE entirely — useful when `message/stream` returns garbage for
@@ -806,6 +316,7 @@ actor InstanceGatewayClient {
         return reply
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     /// Sends a `/config apply set <path> <value>` slash command to the gateway
     /// via `message/send` (non-streaming). Used for mutating agent config.
     /// Throws if the client is unpaired or the network call fails.
@@ -820,6 +331,7 @@ actor InstanceGatewayClient {
         _ = try await sendMessage(message)
     }
 
+    // periphery:ignore - scaffolded; not yet wired to UI
     /// Sends a `/config reload` slash command to the gateway via `message/send`
     /// (non-streaming). Used after config mutations that support hot-reload.
     /// Throws if the client is unpaired or the network call fails.
@@ -866,29 +378,6 @@ actor InstanceGatewayClient {
         return text
             .split(whereSeparator: \.isNewline)
             .map(String.init)
-    }
-
-    nonisolated static func sseEventPayloads(from bytes: [UInt8]) throws -> [String] {
-        var buffer = bytes
-        var payloads: [String] = []
-        while let boundary = nextSSEEventBoundary(in: buffer) {
-            let eventBytes = Array(buffer[..<boundary.eventEnd])
-            buffer.removeFirst(boundary.consumedLength)
-            let lines = try sseEventLines(from: eventBytes)
-            if let payload = dataPayload(fromSSELines: lines) {
-                payloads.append(payload)
-            }
-        }
-        while let last = buffer.last, last == 10 || last == 13 {
-            buffer.removeLast()
-        }
-        if !buffer.isEmpty {
-            let lines = try sseEventLines(from: buffer)
-            if let payload = dataPayload(fromSSELines: lines) {
-                payloads.append(payload)
-            }
-        }
-        return payloads
     }
 
     nonisolated static func decodeStreamEnvelope(
@@ -963,12 +452,6 @@ actor InstanceGatewayClient {
         let lines = try sseEventLines(from: bytes)
         buffer.removeAll(keepingCapacity: false)
         try yieldSSEEvent(from: lines, decoder: decoder, continuation: continuation)
-    }
-
-    nonisolated static func nextSSEEventBoundary(
-        in buffer: [UInt8]
-    ) -> (eventEnd: Int, consumedLength: Int)? {
-        nextSSEEventBoundary(in: buffer, from: 0)
     }
 
     nonisolated static func nextSSEEventBoundary(

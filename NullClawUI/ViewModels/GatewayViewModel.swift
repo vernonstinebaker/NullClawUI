@@ -46,12 +46,21 @@ final class GatewayViewModel {
 
         let oldClient = client
         let instanceURLStr = profile.instanceURL ?? profile.url
-        let instanceURL = URL(string: instanceURLStr) ?? URL(string: "http://localhost:5111")!
+        guard let instanceURL = URL(string: instanceURLStr) else {
+            // Fallback should never happen with valid URLs, but guard prevents a crash.
+            let fallback = URL(string: "http://localhost:5111")!
+            client = InstanceGatewayClient(baseURL: fallback, requiresPairing: false)
+            await oldClient.invalidate()
+            appModel.connectionStatus = .offline
+            return client
+        }
         client = InstanceGatewayClient(baseURL: instanceURL, requiresPairing: profile.requiresPairing)
         await oldClient.invalidate()
 
-        // Restore instance token
+        // Restore instance token — skip for open gateways (requiresPairing == false)
+        // since they never store a Keychain token.
         if
+            profile.requiresPairing,
             profile.isPaired,
             let tok = try? KeychainService.retrieveToken(for: profile.url),
             !tok.isEmpty
@@ -75,6 +84,7 @@ final class GatewayViewModel {
         return client
     }
 
+    // periphery:ignore - convenience for future unpair-from-active flow
     func unpairActiveGateway() async {
         KeychainService.deleteToken(for: appModel.gatewayURL)
         await client.setToken(nil)

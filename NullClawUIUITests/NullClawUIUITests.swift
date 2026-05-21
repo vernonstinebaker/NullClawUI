@@ -620,6 +620,157 @@ final class GatewaySwitcherTests: XCTestCase {
     }
 }
 
+// MARK: - AddGatewaySheet Tests
+
+/// Tests for the AddGatewaySheet shown from the Servers tab toolbar.
+/// Uses --uitesting-paired so the Servers tab and its "+" button are available.
+@MainActor
+final class AddGatewaySheetUITests: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["--uitesting-paired"]
+        app.launch()
+        // Navigate to Servers tab where the Add button lives.
+        app.tabBars.buttons["Servers"].tap()
+        _ = app.navigationBars["Servers"].waitForExistence(timeout: 5)
+    }
+
+    override func tearDownWithError() throws {
+        app.terminate()
+        app = nil
+    }
+
+    func testAddServerButtonExists() {
+        let addBtn = app.buttons["Add a new gateway"]
+        XCTAssertTrue(
+            addBtn.waitForExistence(timeout: 5),
+            "Add Server button should exist in Servers toolbar"
+        )
+    }
+
+    func testAddServerButtonIsHittable() {
+        let addBtn = app.buttons["Add a new gateway"]
+        XCTAssertTrue(addBtn.waitForExistence(timeout: 5))
+        XCTAssertTrue(addBtn.isHittable)
+    }
+
+    func testAddServerButtonOpensSheet() {
+        app.buttons["Add a new gateway"].tap()
+        let nameField = app.textFields["Server name"]
+        XCTAssertTrue(
+            nameField.waitForExistence(timeout: 5),
+            "Tapping Add Server should present the sheet with Server Name field"
+        )
+    }
+
+    func testSheetHasServerNameField() {
+        app.buttons["Add a new gateway"].tap()
+        let nameField = app.textFields["Server name"]
+        XCTAssertTrue(
+            nameField.waitForExistence(timeout: 5),
+            "Add Server sheet should have a Server Name text field"
+        )
+    }
+
+    func testSheetHasConnectionTypePicker() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+        let hubSegment = app.segmentedControls.buttons["NullHub"]
+        let instanceSegment = app.segmentedControls.buttons["Instance"]
+        XCTAssertTrue(hubSegment.waitForExistence(timeout: 3), "NullHub segment should exist")
+        XCTAssertTrue(instanceSegment.waitForExistence(timeout: 3), "Instance segment should exist")
+    }
+
+    func testSheetDefaultsToHubConnectionType() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+        let hubSegment = app.segmentedControls.buttons["NullHub"]
+        XCTAssertTrue(hubSegment.waitForExistence(timeout: 3))
+        XCTAssertTrue(hubSegment.isSelected, "NullHub should be the default connection type")
+    }
+
+    func testHubConnectionShowsHubURLField() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+        let hubURLField = app.textFields["NullHub URL"]
+        XCTAssertTrue(
+            hubURLField.waitForExistence(timeout: 3),
+            "NullHub URL field should be visible when NullHub connection type is selected"
+        )
+    }
+
+    func testHubConnectionShowsAdminTokenField() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+        let tokenField = app.secureTextFields["Hub admin token"]
+        XCTAssertTrue(
+            tokenField.waitForExistence(timeout: 3),
+            "Hub admin token secure field should be visible when NullHub connection type is selected"
+        )
+    }
+
+    func testSwitchingToInstanceShowsInstanceURLField() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+
+        // Switch to Instance connection type.
+        app.segmentedControls.buttons["Instance"].tap()
+
+        let instanceURLField = app.textFields["Instance URL"]
+        XCTAssertTrue(
+            instanceURLField.waitForExistence(timeout: 3),
+            "Instance URL field should appear after switching to Instance connection type"
+        )
+        // NullHub-specific fields should disappear.
+        XCTAssertFalse(
+            app.textFields["NullHub URL"].exists,
+            "NullHub URL field should not be visible when Instance is selected"
+        )
+        XCTAssertFalse(
+            app.secureTextFields["Hub admin token"].exists,
+            "Hub admin token field should not be visible when Instance is selected"
+        )
+    }
+
+    // NOTE: No unit test for Cancel dismissal — pure layout change;
+    // Cancel is in the toolbar which is clipped at .medium detent.
+    // Covered by visual inspection in Simulator.
+
+    func testSheetHasConnectButton() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+
+        let connectBtn = app.buttons["Connect"]
+        XCTAssertTrue(
+            connectBtn.waitForExistence(timeout: 3),
+            "Add Server sheet should have a Connect button"
+        )
+    }
+
+    func testServerNameFieldIsEditable() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+        let nameField = app.textFields["Server name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 3))
+        nameField.tap()
+        nameField.typeText("My Test Server")
+        XCTAssertEqual(nameField.value as? String, "My Test Server")
+    }
+
+    func testHubURLFieldIsEditable() {
+        app.buttons["Add a new gateway"].tap()
+        _ = app.textFields["Server name"].waitForExistence(timeout: 5)
+        let hubURLField = app.textFields["NullHub URL"]
+        XCTAssertTrue(hubURLField.waitForExistence(timeout: 3))
+        hubURLField.tap()
+        hubURLField.typeText("http://hub:19800")
+        XCTAssertEqual(hubURLField.value as? String, "http://hub:19800")
+    }
+}
+
 // MARK: - XCUIElement helpers
 
 extension XCUIElement {

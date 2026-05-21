@@ -69,6 +69,7 @@ final class GatewayStore {
         activeProfileID = testProfile.id
     }
 
+    // periphery:ignore - used by test targets (excluded from Periphery)
     /// In-memory init for unit tests — no disk or CloudKit access.
     init(inMemory: Bool = true) {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
@@ -102,7 +103,9 @@ final class GatewayStore {
         save()
         loadProfiles()
         if profiles.count == 1 { activate(id: profile.id) }
-        return profile
+        // Return the profile from the refreshed profiles array to ensure the caller
+        // receives a context-tracked object that reflects the persisted state.
+        return profiles.first(where: { $0.id == profile.id }) ?? profile
     }
 
     /// Update a profile's name and URL.

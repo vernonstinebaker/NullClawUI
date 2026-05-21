@@ -2,6 +2,7 @@ import Foundation
 
 // MARK: - UsageStats Model
 
+// periphery:ignore
 /// Token usage and cost data retrieved from the NullClaw gateway.
 /// Values reflect the current session and historical rollups from
 /// `~/.nullclaw/state/costs.jsonl`.

@@ -24,6 +24,7 @@ struct AgentConfig: Equatable {
 
 // MARK: - REST payload structs
 
+// periphery:ignore
 /// Decoded from GET /api/config?path=agent → data.value
 /// Keys use camelCase to match the InstanceGatewayClient decoder's convertFromSnakeCase strategy.
 struct AgentConfigPayload: Decodable {

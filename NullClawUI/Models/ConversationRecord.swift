@@ -111,7 +111,7 @@ final class ConversationStore {
 
     /// UI-test init — creates an in-memory store that never touches disk.
     init(inMemory: Bool = false) {
-        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let config = ModelConfiguration(isStoredInMemoryOnly: inMemory)
         let container = try! ModelContainer(for: ConversationRecord.self, GatewayProfile.self, configurations: config)
         _container = container // Retain so ARC does not release the container after init.
         context = container.mainContext

@@ -37,6 +37,7 @@ enum PairingMode: Equatable {
 
 // MARK: - API Envelope
 
+// periphery:ignore
 struct ApiEnvelope<T: Decodable>: Decodable {
     let success: Bool
     let data: T?
@@ -81,6 +82,7 @@ enum GatewayNetworking {
         return d
     }
 
+    // periphery:ignore
     static func snakeCaseEncoder() -> JSONEncoder {
         let e = JSONEncoder()
         e.keyEncodingStrategy = .convertToSnakeCase
@@ -142,6 +144,7 @@ enum GatewayNetworking {
 
     // MARK: Envelope Decoding
 
+    // periphery:ignore
     static func decodeEnvelope<T: Decodable>(
         _ type: T.Type,
         from data: Data,
@@ -166,6 +169,7 @@ enum GatewayNetworking {
         }
     }
 
+    // periphery:ignore
     static func decodeArrayEnvelope<T: Decodable>(
         _ type: T.Type,
         from data: Data,

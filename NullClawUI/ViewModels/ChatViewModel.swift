@@ -122,6 +122,7 @@ final class ChatViewModel {
     /// The record ID that is currently loaded in the chat — used to highlight the active row.
     var activeRecordID: UUID?
 
+    // periphery:ignore - ConversationHistoryView uses its own local version
     /// Conversation records for the currently active gateway.
     var activeGatewayRecords: [ConversationRecord] {
         guard let activeProfileID else { return [] }
@@ -176,6 +177,7 @@ final class ChatViewModel {
 
     // MARK: - Phase 3: send (non-streaming)
 
+    // periphery:ignore - reserved for non-streaming send path
     func send() async {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         let attachments = pendingAttachments

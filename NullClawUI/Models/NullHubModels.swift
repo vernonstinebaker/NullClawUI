@@ -49,6 +49,7 @@ struct NullHubInstanceSummary: Decodable {
 
 // MARK: - Components
 
+// periphery:ignore
 struct NullHubComponentsResponse: Decodable {
     let components: [NullHubComponentInfo]
 }
@@ -66,12 +67,14 @@ struct NullHubComponentInfo: Decodable {
 
 // MARK: - Instances
 
+// periphery:ignore
 struct NullHubInstancesResponse: Decodable {
     let instances: [String: [String: NullHubInstanceSummary]]
 }
 
 // MARK: - Settings
 
+// periphery:ignore
 struct NullHubSettings: Decodable {
     let port: Int
     let host: String
@@ -82,6 +85,7 @@ struct NullHubSettings: Decodable {
 
 // MARK: - Service Status
 
+// periphery:ignore
 struct NullHubServiceStatus: Decodable {
     let status: String
     let message: String?
@@ -93,6 +97,7 @@ struct NullHubServiceStatus: Decodable {
 
 // MARK: - Providers
 
+// periphery:ignore
 struct NullHubProvidersResponse: Decodable {
     let providers: [NullHubProviderInfo]
 }
@@ -111,6 +116,7 @@ struct NullHubProviderInfo: Decodable {
 
 // MARK: - Channels (hub-level)
 
+// periphery:ignore
 struct NullHubChannelsResponse: Decodable {
     let channels: [NullHubChannelInfo]
 }
@@ -126,6 +132,7 @@ struct NullHubChannelInfo: Decodable {
 
 // MARK: - Updates
 
+// periphery:ignore
 struct NullHubUpdatesResponse: Decodable {
     let updates: [NullHubUpdateInfo]
 }
@@ -140,6 +147,7 @@ struct NullHubUpdateInfo: Decodable {
 
 // MARK: - Usage
 
+// periphery:ignore
 struct NullHubUsageResponse: Decodable {
     let window: String
     let generatedAt: Int
@@ -181,6 +189,7 @@ struct NullHubUsageTimeseriesEntry: Decodable {
 
 // MARK: - Meta Routes
 
+// periphery:ignore
 struct NullHubMetaRoutesResponse: Decodable {
     let version: Int
     let routes: [NullHubRouteInfo]

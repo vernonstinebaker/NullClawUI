@@ -292,6 +292,7 @@ struct AutonomyView: View {
 
 /// Simple text-entry sheet for editing the allowed commands list.
 private struct CommandEditorSheet: View {
+    // periphery:ignore - used in init to pre-populate text
     let initialText: String
     let onSave: (String) -> Void
 

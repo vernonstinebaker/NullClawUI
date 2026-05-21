@@ -118,6 +118,7 @@ struct CronJobAddParams: Encodable {
     var deliveryBestEffort: Bool?
 }
 
+// periphery:ignore
 /// Request body for POST /cron/remove, /cron/pause, /cron/resume.
 struct CronJobIDParams: Encodable {
     let id: String

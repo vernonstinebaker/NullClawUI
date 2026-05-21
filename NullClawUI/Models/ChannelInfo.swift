@@ -55,6 +55,7 @@ struct ChannelInfo: Identifiable, Equatable {
         }
     }
 
+    // periphery:ignore
     /// Returns a color-coding hint for the channel type icon.
     /// (Used as a tint, not a status indicator.)
     var accentColorName: String {
