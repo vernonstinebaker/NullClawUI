@@ -8,7 +8,7 @@
 | **Swift Version** | Swift 6 (strict concurrency) |
 | **UI Paradigm** | Liquid Glass (iOS 26 materials) |
 | **Xcode Version** | Xcode 26+ |
-| **Project Generation** | xcodegen (`project.yml`) |
+| **Project File** | `NullClawUI.xcodeproj` — JSON format (`project.xcproj`), committed and edited directly |
 
 All agents operate under **Swift 6 strict concurrency** (`-strict-concurrency=complete`). Every network call must be `async/await`-based; no `DispatchQueue` usage. All state mutations touching the UI must happen on `@MainActor`.
 
@@ -89,3 +89,14 @@ All changes must pass these checks:
 2. **SwiftFormat** (`swiftformat --lint .`) — zero violations
 3. **Periphery** (`periphery scan`) — zero unused code warnings (run with `RUN_PERIPHERY=1`)
 4. **Build** — `xcodebuild build-for-testing` succeeds with no errors
+
+## Skills
+
+Apple-published agent skills are installed in `~/.agents/skills/` (exported from Xcode 27 with `xcrun agent skills export`) and are auto-discovered by OpenCode. Load the relevant skill before working in its area — do not rely on training memory for these topics.
+
+- **`swiftui-whats-new-27`** — SDK 27 SwiftUI changes. **Read before fixing any SwiftUI compile error after an SDK bump** — `@State` became a macro and the obvious fix is wrong (`references/state-macro.md`). Also `reorderable()` drag-to-reorder, `swipeActions()` outside `List`, toolbar overflow/visibility, `sheet(item:)` dialogs, `AsyncImage` caching.
+- **`swiftui-specialist`** — Idiomatic SwiftUI — dataflow, `@Observable` invalidation, Environment/`@Entry`, animation, `ForEach`/`List` row identity, localization, soft-deprecated APIs.
+- **`uikit-app-modernization`** — UIKit multi-window modernization — `UIScreen.main`, `interfaceOrientation`, app/scene lifecycle, safe-area inset updates.
+- **`device-interaction`** — Verify UI on device or simulator — screenshots, UI hierarchy, touch interactions. Use when asked to confirm a UI change actually works.
+- **`modernize-tests`** — Modernize tests — migrate XCTest to Swift Testing and adopt current patterns (`@Suite`, `@Test`, `#expect`).
+- **`audit-xcode-security-settings`** — Audit and enable Xcode security build settings — compiler warnings, static analyzer checkers, Enhanced Security (pointer authentication, memory tagging, typed allocators, checked pointer arithmetic).

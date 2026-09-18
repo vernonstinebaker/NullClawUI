@@ -70,13 +70,11 @@ xcodebuild test \
 
 ## Project Setup
 
-This project uses [xcodegen](https://github.com/yonaskolb/xcodegen). After adding, removing, or renaming source files, regenerate the Xcode project:
+The Xcode project uses the JSON format (`project.xcproj`) and is committed to the repo. After
+adding, removing, or renaming source files, register them in `project.xcproj` directly (or via
+the `xcodeproj group` CLI), then run `xcprojformatter --update NullClawUI.xcodeproj`.
 
-```bash
-xcodegen generate
-```
-
-Set your development team in Xcode's **Signing & Capabilities** after regenerating.
+Set your development team in Xcode's **Signing & Capabilities**.
 
 ---
 

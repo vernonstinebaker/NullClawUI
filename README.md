@@ -107,17 +107,13 @@ NullClawUIUITests/    # UI tests
 
 1. Xcode 26+
 2. A running NullClaw Gateway instance (default: `http://localhost:5111`)
-3. [xcodegen](https://github.com/yonaskolb/xcodegen) — run `brew install xcodegen`
-4. [SwiftLint](https://github.com/realm/SwiftLint) — `brew install swiftlint`
-5. [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) — `brew install swiftformat`
+3. [SwiftLint](https://github.com/realm/SwiftLint) — `brew install swiftlint`
+4. [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) — `brew install swiftformat`
 
 ### Build & Run
 
 ```bash
 git clone <repo-url> && cd NullClawUI
-
-# Regenerate the Xcode project (needed after any source file changes)
-xcodegen generate
 
 # Open in Xcode
 open NullClawUI.xcodeproj
@@ -152,7 +148,7 @@ swiftformat --lint .
 | Persistence | SwiftData (`ConversationRecord`, `GatewayProfile`) |
 | Credentials | System Keychain (`Security` framework) |
 | Markdown | `AttributedString` (native) |
-| Code generation | [xcodegen](https://github.com/yonaskolb/xcodegen) (`project.yml`) |
+| Project file | JSON `.xcodeproj` (`project.xcproj`), committed |
 
 All UI mutations are `@MainActor`-isolated. No `DispatchQueue` usage.
 
