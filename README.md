@@ -1,6 +1,6 @@
 # NullClawUI
 
-A native iOS client for [NullClaw](https://github.com/nullclaw) AI Gateways.
+Native iOS, iPadOS, and macOS clients for [NullClaw](https://github.com/nullclaw) AI Gateways.
 
 ---
 
@@ -9,6 +9,7 @@ A native iOS client for [NullClaw](https://github.com/nullclaw) AI Gateways.
 | | |
 |---|---|
 | iOS / iPadOS | 26.0+ |
+| macOS | 26.0+ (native app, not Catalyst) |
 | Xcode | 26+ |
 | Swift | 6 (strict concurrency) |
 
