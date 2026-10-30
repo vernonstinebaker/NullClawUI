@@ -107,12 +107,58 @@ final class InstanceGatewayClientTests: XCTestCase {
     func testPairingNotRequired() async throws {
         let url = try XCTUnwrap(URL(string: "http://localhost:5111"))
         MockURLProtocol.handle(path: "/pair") { _ in
-            // Gateway returns 403 → pairing not required
+            // Gateway returns 403 "pairing disabled" → open gateway
+            let data = Data("{\"error\":\"pairing disabled\"}".utf8)
             let response = TestFixtures.pairingNotRequiredResponse(url: url)
-            return (nil, response, nil)
+            return (data, response, nil)
         }
 
         let token = try await client.pair(code: "")
         XCTAssertEqual(token, "")
+        let mode = await client.pairingMode
+        XCTAssertEqual(mode, .notRequired)
+    }
+
+    /// Regression: production gateways answer 403 "pairing requires loopback
+    /// client on public bind" — they are NOT open. Treating every 403 as an
+    /// open gateway flipped the client to tokenless mode and every later
+    /// /a2a call then failed with 401.
+    func testPairingLoopbackRestricted403DoesNotOpenGateway() async throws {
+        let url = try XCTUnwrap(URL(string: "http://radxa:5111"))
+        let pairedClient = InstanceGatewayClient(baseURL: url, requiresPairing: true, mockSessionConfig: mockConfig)
+        MockURLProtocol.handle(path: "/pair") { _ in
+            let data = Data("{\"error\":\"pairing requires loopback client on public bind\"}".utf8)
+            let response = TestFixtures.pairingNotRequiredResponse(url: url)
+            return (data, response, nil)
+        }
+
+        do {
+            _ = try await pairedClient.pair(code: "")
+            XCTFail("loopback-restricted 403 must not be treated as an open gateway")
+        } catch let GatewayError.httpError(code) {
+            XCTAssertEqual(code, 403)
+        }
+        let mode = await pairedClient.pairingMode
+        XCTAssertEqual(mode, .required, "a loopback-restricted 403 must not flip the client to tokenless mode")
+    }
+
+    /// A bare 403 with no recognizable body must stay pairing-required —
+    /// only an explicit "pairing disabled" opens the gateway.
+    func testUnrecognized403BodyDoesNotOpenGateway() async throws {
+        let url = try XCTUnwrap(URL(string: "http://localhost:5111"))
+        let pairedClient = InstanceGatewayClient(baseURL: url, requiresPairing: true, mockSessionConfig: mockConfig)
+        MockURLProtocol.handle(path: "/pair") { _ in
+            let response = TestFixtures.pairingNotRequiredResponse(url: url)
+            return (nil, response, nil)
+        }
+
+        do {
+            _ = try await pairedClient.pair(code: "")
+            XCTFail("unrecognized 403 must not be treated as an open gateway")
+        } catch let GatewayError.httpError(code) {
+            XCTAssertEqual(code, 403)
+        }
+        let mode = await pairedClient.pairingMode
+        XCTAssertEqual(mode, .required, "only an explicit pairing-disabled 403 may open the gateway")
     }
 }

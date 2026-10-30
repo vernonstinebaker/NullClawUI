@@ -79,15 +79,26 @@ actor InstanceGatewayClient {
 
     struct PairResponse: Decodable { let token: String }
 
+    private struct PairErrorResponse: Decodable { let error: String }
+
     func pair(code: String) async throws -> String {
         let url = baseURL.appendingPathComponent("pair")
         var req = try makeRequest(url: url, method: "POST")
         req.setValue(code, forHTTPHeaderField: "X-Pairing-Code")
         let (data, response) = try await session.data(for: req)
-        // 403 means require_pairing: false on the gateway — no token is issued.
+        // Only an explicit "pairing disabled" means the gateway is open.
+        // Other 403s — e.g. "pairing requires loopback client on public bind" —
+        // still require a token; treating them as open flipped the client to
+        // tokenless mode and made every later /a2a call fail with 401.
         if let http = response as? HTTPURLResponse, http.statusCode == 403 {
-            pairingMode = .notRequired
-            return ""
+            if
+                let err = try? decode(PairErrorResponse.self, from: data),
+                err.error.lowercased().contains("pairing disabled")
+            {
+                pairingMode = .notRequired
+                return ""
+            }
+            throw GatewayError.httpError(statusCode: 403)
         }
         try validate(response)
         let result = try decode(PairResponse.self, from: data)
