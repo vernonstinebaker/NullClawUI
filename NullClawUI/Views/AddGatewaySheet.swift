@@ -192,37 +192,9 @@ struct AddGatewaySheet: View {
                 } header: { Text("Pair Device") }
                     footer: { Text("Enter the 6-digit code shown in the NullClaw admin interface.") }
 
-                Section {
-                    HStack(spacing: 10) {
-                        Image(systemName: "key.fill").foregroundStyle(.secondary).frame(width: 20)
-                        SecureField("Paste existing gateway token", text: $manualToken)
-                            .font(.caption.monospaced())
-                            .accessibilityLabel("Existing gateway token")
-                            .accessibilityHint("Paste a token provisioned on the gateway machine")
-                    }
-
-                    Button {
-                        Task { await submitManualToken() }
-                    } label: {
-                        HStack {
-                            Spacer()
-                            if isProvisioning {
-                                ProgressView().controlSize(.small).tint(.white)
-                            } else {
-                                Label("Use token", systemImage: "key.horizontal")
-                            }
-                            Spacer()
-                        }
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .disabled(isProvisioning || manualToken.trimmingCharacters(in: .whitespaces).isEmpty)
-                } header: { Text("Have a token?") }
-                    footer: {
-                        Text(
-                            "Gateways bound to the network only accept pairing from their own machine. Paste a token provisioned there (see ~/.nullclaw on the gateway host)."
-                        )
-                    }
+                manualTokenSection(
+                    footer: "Gateways bound to the network only accept pairing from their own machine. Paste a token provisioned there (see ~/.nullclaw on the gateway host)."
+                )
 
             case .notRequired:
                 Section {
@@ -233,6 +205,10 @@ struct AddGatewaySheet: View {
                     Button("Complete") { completeAdd() }
                         .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity)
                 }
+
+                manualTokenSection(
+                    footer: "Chat still requires a bearer token on gateways with auth enabled. Paste the token provisioned on the gateway machine (see ~/.nullclaw there)."
+                )
 
             case .success:
                 Section {
@@ -350,10 +326,43 @@ struct AddGatewaySheet: View {
         do {
             try await GatewayTokenProvisioner.provision(token: manualToken, for: url)
             manualToken = ""
+            // .success (not .notRequired) so completeAdd records the profile as
+            // token-authenticated — these gateways reject tokenless chat.
             step = .success
         } catch {
             step = .failed(error.localizedDescription)
         }
+    }
+
+    // NOTE: No unit test — pure layout change; covered by visual inspection.
+    private func manualTokenSection(footer: String) -> some View {
+        Section {
+            HStack(spacing: 10) {
+                Image(systemName: "key.fill").foregroundStyle(.secondary).frame(width: 20)
+                SecureField("Paste existing gateway token", text: $manualToken)
+                    .font(.caption.monospaced())
+                    .accessibilityLabel("Existing gateway token")
+                    .accessibilityHint("Paste a token provisioned on the gateway machine")
+            }
+
+            Button {
+                Task { await submitManualToken() }
+            } label: {
+                HStack {
+                    Spacer()
+                    if isProvisioning {
+                        ProgressView().controlSize(.small).tint(.white)
+                    } else {
+                        Label("Use token", systemImage: "key.horizontal")
+                    }
+                    Spacer()
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .disabled(isProvisioning || manualToken.trimmingCharacters(in: .whitespaces).isEmpty)
+        } header: { Text("Have a token?") }
+            footer: { Text(footer) }
     }
 
     private func completeAdd() {
