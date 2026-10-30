@@ -9,9 +9,13 @@ enum AppTab: Hashable {
 
 // MARK: - iPad Sidebar Selection
 
+/// Sidebar selection. Each server row carries its own `server(id)` value —
+/// tagging every row with a shared `.servers` value made `List(selection:)`
+/// highlight all server rows at once.
 enum SidebarSelection: Hashable {
     case chat
     case servers
+    case server(UUID)
 }
 
 // MARK: - MainTabView
@@ -53,7 +57,7 @@ struct MainTabView: View {
                     Section("Servers") {
                         ForEach(gatewayStore.profiles) { profile in
                             Label(profile.name, systemImage: "server.rack")
-                                .tag(SidebarSelection.servers)
+                                .tag(SidebarSelection.server(profile.id))
                         }
                     }
                 }
@@ -63,7 +67,7 @@ struct MainTabView: View {
                 switch sidebarSelection {
                 case .chat:
                     ChatView(viewModel: chatViewModel, gatewayViewModel: gatewayViewModel)
-                case .servers:
+                case .servers, .server:
                     NavigationStack {
                         ServersView()
                     }
@@ -91,11 +95,12 @@ struct MainTabView: View {
                 Section("Servers") {
                     ForEach(gatewayStore.profiles) { profile in
                         Button {
-                            sidebarSelection = .servers
+                            sidebarSelection = .server(profile.id)
                         } label: {
                             Label(profile.name, systemImage: "server.rack")
                         }
-                        .listRowBackground(sidebarSelection == .servers ? Color.accentColor.opacity(0.08) : nil)
+                        .listRowBackground(sidebarSelection == .server(profile.id) ? Color.accentColor
+                            .opacity(0.08) : nil)
                     }
                 }
             }
@@ -105,7 +110,7 @@ struct MainTabView: View {
             switch sidebarSelection {
             case .chat:
                 ChatView(viewModel: chatViewModel, gatewayViewModel: gatewayViewModel)
-            case .servers:
+            case .servers, .server:
                 NavigationStack {
                     ServersView()
                 }
