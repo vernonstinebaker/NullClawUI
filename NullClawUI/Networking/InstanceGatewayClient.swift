@@ -114,7 +114,9 @@ actor InstanceGatewayClient {
         try validate(response)
 
         let envelope = try decode(JSONRPCResponse<NullClawTask>.self, from: data)
-        if let err = envelope.error { throw GatewayError.jsonRPCError(code: err.code, message: err.message) }
+        if let err = envelope.error {
+            throw GatewayError.jsonRPCError(code: err.code, message: err.message)
+        }
         guard let task = envelope.result else { throw GatewayError.decodingError(underlying: DecodingError.dataCorrupted(.init(
             codingPath: [],
             debugDescription: "Null result"
@@ -221,7 +223,9 @@ actor InstanceGatewayClient {
         let (data, response) = try await session.data(for: req)
         try validate(response)
         let envelope = try decode(JSONRPCResponse<TaskListResult>.self, from: data)
-        if let err = envelope.error { throw GatewayError.jsonRPCError(code: err.code, message: err.message) }
+        if let err = envelope.error {
+            throw GatewayError.jsonRPCError(code: err.code, message: err.message)
+        }
         return envelope.result?.tasks ?? []
     }
 
@@ -238,7 +242,9 @@ actor InstanceGatewayClient {
         let (data, response) = try await session.data(for: req)
         try validate(response)
         let envelope = try decode(JSONRPCResponse<NullClawTask>.self, from: data)
-        if let err = envelope.error { throw GatewayError.jsonRPCError(code: err.code, message: err.message) }
+        if let err = envelope.error {
+            throw GatewayError.jsonRPCError(code: err.code, message: err.message)
+        }
         guard let task = envelope.result else {
             throw GatewayError.decodingError(underlying: DecodingError.dataCorrupted(
                 .init(codingPath: [], debugDescription: "Null result")

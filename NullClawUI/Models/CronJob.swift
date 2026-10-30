@@ -56,7 +56,9 @@ struct CronJob: Codable, Identifiable, Equatable {
 
     /// The most descriptive single-line label for the job.
     var displayTitle: String {
-        if let cmd = command, !cmd.isEmpty { return cmd }
+        if let cmd = command, !cmd.isEmpty {
+            return cmd
+        }
         if let p = prompt, !p.isEmpty {
             let trimmed = p.trimmingCharacters(in: .whitespacesAndNewlines)
             let first = trimmed.components(separatedBy: "\n").first ?? trimmed
@@ -87,13 +89,21 @@ struct CronJob: Codable, Identifiable, Equatable {
     var nextRunCountdown: String {
         guard let date = nextRunDate else { return "—" }
         let diff = date.timeIntervalSinceNow
-        if diff <= 0 { return "now" }
+        if diff <= 0 {
+            return "now"
+        }
         let mins = Int(diff / 60)
         let hours = mins / 60
         let days = hours / 24
-        if days > 0 { return "in \(days)d \(hours % 24)h" }
-        if hours > 0 { return "in \(hours)h \(mins % 60)m" }
-        if mins > 0 { return "in \(mins)m" }
+        if days > 0 {
+            return "in \(days)d \(hours % 24)h"
+        }
+        if hours > 0 {
+            return "in \(hours)h \(mins % 60)m"
+        }
+        if mins > 0 {
+            return "in \(mins)m"
+        }
         return "in <1m"
     }
 }

@@ -15,7 +15,9 @@ struct ConversationHistoryView: View {
         let records = conversationStore.records
             .filter { $0.gatewayProfileID == activeID }
             .sorted { $0.lastMessageAt > $1.lastMessageAt }
-        if searchText.isEmpty { return records }
+        if searchText.isEmpty {
+            return records
+        }
         return records.filter {
             $0.title.localizedCaseInsensitiveContains(searchText) ||
                 ($0.lastMessagePreview ?? "").localizedCaseInsensitiveContains(searchText)

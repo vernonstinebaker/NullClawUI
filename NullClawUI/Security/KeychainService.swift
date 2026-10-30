@@ -34,7 +34,9 @@ enum KeychainService {
         ]
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
-        if status == errSecItemNotFound { return nil }
+        if status == errSecItemNotFound {
+            return nil
+        }
         guard status == errSecSuccess else { throw KeychainError.unexpectedStatus(status) }
         guard let data = result as? Data, let token = String(data: data, encoding: .utf8) else {
             throw KeychainError.encodingFailure
@@ -58,8 +60,7 @@ enum KeychainService {
     static func moveToken(from oldGatewayURL: String, to newGatewayURL: String) throws {
         let oldKey = itemKey(for: oldGatewayURL)
         let newKey = itemKey(for: newGatewayURL)
-        guard oldKey != newKey else { return }
-        guard let token = try retrieveToken(for: oldGatewayURL) else { return }
+        guard oldKey != newKey, let token = try retrieveToken(for: oldGatewayURL) else { return }
         try storeToken(token, for: newGatewayURL)
         _ = deleteToken(for: oldGatewayURL)
     }

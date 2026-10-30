@@ -115,7 +115,11 @@ struct ServerCardContent: View {
     }
 
     private func countText(_ count: Int?) -> String {
-        if let count { "\(count)" } else { "—" }
+        if let count {
+            "\(count)"
+        } else {
+            "—"
+        }
     }
 
     private func miniStatItem(icon: String, value: String, label: String, color: Color) -> some View {

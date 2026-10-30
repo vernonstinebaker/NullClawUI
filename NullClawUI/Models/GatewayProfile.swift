@@ -83,7 +83,9 @@ final class GatewayProfile {
         URL(string: url)
             .flatMap { u -> String? in
                 guard let host = u.host else { return nil }
-                if let port = u.port { return "\(host):\(port)" }
+                if let port = u.port {
+                    return "\(host):\(port)"
+                }
                 return host
             } ?? url
     }

@@ -291,15 +291,23 @@ struct MCPServerDraft {
         ]
         if transport == "http" {
             let u = url.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !u.isEmpty { lines.append("url: \(u)") }
+            if !u.isEmpty {
+                lines.append("url: \(u)")
+            }
         } else {
             let cmd = command.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !cmd.isEmpty { lines.append("command: \(cmd)") }
+            if !cmd.isEmpty {
+                lines.append("command: \(cmd)")
+            }
             let a = args.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !a.isEmpty { lines.append("args: \(a)") }
+            if !a.isEmpty {
+                lines.append("args: \(a)")
+            }
         }
         let t = timeoutMs.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !t.isEmpty { lines.append("timeout_ms: \(t)") }
+        if !t.isEmpty {
+            lines.append("timeout_ms: \(t)")
+        }
         lines.append("Confirm by replying with: \"MCP server added.\"")
         return lines.joined(separator: "\n")
     }

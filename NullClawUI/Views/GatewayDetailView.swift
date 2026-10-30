@@ -19,7 +19,9 @@ struct GatewayDetailView: View {
 
     /// If this is an instance profile, find the hub that manages it.
     private var managingHub: GatewayProfile? {
-        if profile.hubURL != nil { return profile }
+        if profile.hubURL != nil {
+            return profile
+        }
         return store.profiles.first { $0.hubURL != nil }
     }
 
@@ -43,8 +45,12 @@ struct GatewayDetailView: View {
             if let caps = agentCard?.capabilities {
                 Section {
                     capRow("Streaming", value: caps.streaming == true)
-                    if let mm = caps.multiModal { capRow("Multi-modal", value: mm) }
-                    if let hist = caps.history { capRow("History", value: hist) }
+                    if let mm = caps.multiModal {
+                        capRow("Multi-modal", value: mm)
+                    }
+                    if let hist = caps.history {
+                        capRow("History", value: hist)
+                    }
                 } header: {
                     Text("Capabilities")
                         .font(.caption.weight(.semibold))

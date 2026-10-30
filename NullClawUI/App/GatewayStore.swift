@@ -102,7 +102,9 @@ final class GatewayStore {
         context.insert(profile)
         save()
         loadProfiles()
-        if profiles.count == 1 { activate(id: profile.id) }
+        if profiles.count == 1 {
+            activate(id: profile.id)
+        }
         // Return the profile from the refreshed profiles array to ensure the caller
         // receives a context-tracked object that reflects the persisted state.
         return profiles.first(where: { $0.id == profile.id }) ?? profile
@@ -284,6 +286,8 @@ final class GatewayStore {
                 changed = true
             }
         }
-        if changed { save() }
+        if changed {
+            save()
+        }
     }
 }

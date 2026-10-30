@@ -59,7 +59,9 @@ enum GatewayNetworking {
     // MARK: Session Factories
 
     static func defaultSession(using config: URLSessionConfiguration? = nil) -> URLSession {
-        if let cfg = config { return URLSession(configuration: cfg) }
+        if let cfg = config {
+            return URLSession(configuration: cfg)
+        }
         let cfg = URLSessionConfiguration.default
         cfg.timeoutIntervalForRequest = 30
         cfg.timeoutIntervalForResource = 300
@@ -67,7 +69,9 @@ enum GatewayNetworking {
     }
 
     static func sseSession(using config: URLSessionConfiguration? = nil) -> URLSession {
-        if let cfg = config { return URLSession(configuration: cfg) }
+        if let cfg = config {
+            return URLSession(configuration: cfg)
+        }
         let cfg = URLSessionConfiguration.default
         cfg.timeoutIntervalForRequest = 90
         cfg.timeoutIntervalForResource = 600

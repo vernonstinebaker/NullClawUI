@@ -83,7 +83,9 @@ final class GatewayHealthMonitor {
                 // Sleep for pollInterval, but wake up for cancellation every second.
                 let ticks = max(1, Int(pollInterval))
                 for _ in 0 ..< ticks {
-                    if Task.isCancelled { return }
+                    if Task.isCancelled {
+                        return
+                    }
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
             }
@@ -130,10 +132,8 @@ final class GatewayHealthMonitor {
             // (covers both the initial .unknown → .online transition at launch and
             // genuine outage-then-recovery). This keeps the title / accent colour
             // up-to-date without an extra explicit fetch in setupGateway().
-            if wasOffline || hadPriorFailure {
-                if let card = try? await client.fetchAgentCard() {
-                    appModel.agentCard = card
-                }
+            if wasOffline || hadPriorFailure, let card = try? await client.fetchAgentCard() {
+                appModel.agentCard = card
             }
 
             // Fire the reconnect callback ONLY when a real outage occurred (i.e. at

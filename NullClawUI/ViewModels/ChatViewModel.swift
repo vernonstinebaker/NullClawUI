@@ -198,7 +198,9 @@ final class ChatViewModel {
 
         // Build parts: text first (if non-empty), then one part per attachment.
         var parts: [MessagePart] = []
-        if !text.isEmpty { parts.append(MessagePart(text: text, kind: "text")) }
+        if !text.isEmpty {
+            parts.append(MessagePart(text: text, kind: "text"))
+        }
         parts.append(contentsOf: attachments.map(\.messagePart))
 
         let userMessage = A2AMessage(
@@ -209,7 +211,9 @@ final class ChatViewModel {
         do {
             let task = try await client.sendMessage(userMessage)
             activeTaskID = task.id
-            if let cid = task.contextId { activeContextID = cid }
+            if let cid = task.contextId {
+                activeContextID = cid
+            }
             conversationStore.updateCurrent(serverTaskID: task.id, contextID: task.contextId)
             let replyText = task.replyText
             messages.append(ChatMessage(role: "assistant", text: replyText))
@@ -218,10 +222,8 @@ final class ChatViewModel {
                 lastMessagePreview: String(replyText.prefix(120))
             )
             // After first assistant reply, upgrade title to a summary derived from the reply.
-            if messages.count(where: { $0.role == "assistant" }) == 1 {
-                if let derived = derivedTitle(from: replyText) {
-                    conversationStore.setCurrentTitle(derived)
-                }
+            if messages.count(where: { $0.role == "assistant" }) == 1, let derived = derivedTitle(from: replyText) {
+                conversationStore.setCurrentTitle(derived)
             }
             saveCurrentSlot()
         } catch {
@@ -266,7 +268,9 @@ final class ChatViewModel {
 
         // Build parts: text first (if non-empty), then one part per attachment.
         var parts: [MessagePart] = []
-        if !text.isEmpty { parts.append(MessagePart(text: text, kind: "text")) }
+        if !text.isEmpty {
+            parts.append(MessagePart(text: text, kind: "text"))
+        }
         parts.append(contentsOf: attachments.map(\.messagePart))
 
         let userMessage = A2AMessage(
@@ -277,7 +281,9 @@ final class ChatViewModel {
 
         while retries <= maxRetries {
             // Check for cancellation (e.g. gateway switch mid-stream).
-            if Task.isCancelled { break }
+            if Task.isCancelled {
+                break
+            }
 
             do {
                 let stream = try await client.streamMessage(userMessage)
@@ -294,18 +300,18 @@ final class ChatViewModel {
 
                 for try await event in stream {
                     // Gateway switch may have wiped messages — stop processing.
-                    if Task.isCancelled { break }
+                    if Task.isCancelled {
+                        break
+                    }
 
                     guard let result = event.result else { continue }
                     receivedAnyStreamEvent = true
 
                     // Always capture / update the context ID — some gateways
                     // only send it on the first event, others on every event.
-                    if let cid = result.contextId {
-                        if activeContextID != cid {
-                            activeContextID = cid
-                            conversationStore.updateCurrent(contextID: cid)
-                        }
+                    if let cid = result.contextId, activeContextID != cid {
+                        activeContextID = cid
+                        conversationStore.updateCurrent(contextID: cid)
                     }
 
                     // Guard index in case messages were cleared by a gateway switch.
@@ -345,7 +351,9 @@ final class ChatViewModel {
                     }
                 }
 
-                if Task.isCancelled { break }
+                if Task.isCancelled {
+                    break
+                }
 
                 // Stream ended (server closed connection). Ensure the placeholder
                 // is no longer marked as streaming regardless of whether a
@@ -372,7 +380,9 @@ final class ChatViewModel {
                 break
 
             } catch {
-                if Task.isCancelled { break }
+                if Task.isCancelled {
+                    break
+                }
                 // 401 is a permanent auth failure — retrying won't help.
                 if case let GatewayError.httpError(code) = error, code == 401 {
                     errorMessage = "Authentication failed (401). Please re-pair the device in Settings."
@@ -540,7 +550,9 @@ final class ChatViewModel {
             try await client.cancelTask(id: id)
             activeTaskID = nil
             isStreaming = false
-            if let last = messages.indices.last { messages[last].isStreaming = false }
+            if let last = messages.indices.last {
+                messages[last].isStreaming = false
+            }
         } catch {
             errorMessage = error.localizedDescription
         }

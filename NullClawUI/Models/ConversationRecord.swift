@@ -289,7 +289,9 @@ extension ConversationStore {
             let legacyRecords = try? JSONDecoder().decode([LegacyConversationRecord].self, from: data) else { return }
 
         // Don't migrate if we already have data in SwiftData (idempotent).
-        if !records.isEmpty { return }
+        if !records.isEmpty {
+            return
+        }
 
         for legacy in legacyRecords.prefix(maxConversationRecords) {
             let rec = ConversationRecord(
