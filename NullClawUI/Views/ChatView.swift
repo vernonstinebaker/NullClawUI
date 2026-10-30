@@ -568,8 +568,30 @@ struct MessageBubble: View {
                             .textSelection(.enabled)
                             .foregroundStyle(accentColor.contrastingForeground)
                     } else {
-                        MarkdownText(message.text)
-                            .textSelection(.enabled)
+                        // Thinking/result split (PiChat/LLMChat pattern):
+                        // `<think>` reasoning renders as its own muted,
+                        // collapsible section; the result renders as plain
+                        // text while streaming — re-parsing partial markdown
+                        // per chunk reflows styles and reads as flashing —
+                        // and full markdown once the message completes.
+                        let extraction = ThinkingContentExtractor.extract(from: message.text)
+                        VStack(alignment: .leading, spacing: 6) {
+                            if extraction.hasThinking {
+                                ThinkingContentView(
+                                    text: extraction.thinking,
+                                    collapsible: !extraction.mainContent.isEmpty
+                                )
+                            }
+                            if !extraction.mainContent.isEmpty {
+                                if message.isStreaming {
+                                    Text(extraction.mainContent)
+                                        .textSelection(.enabled)
+                                } else {
+                                    MarkdownText(extraction.mainContent)
+                                        .textSelection(.enabled)
+                                }
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, 14)
@@ -750,3 +772,64 @@ struct TypingIndicator: View {
         }
     }
 #endif
+
+// MARK: - ThinkingContentView
+
+/// Muted reasoning section for `<think>` content (PiChat/LLMChat pattern).
+/// While the response is still streaming it stays expanded; once the result
+/// has started it collapses to a "Thinking" chip that can be re-expanded.
+struct ThinkingContentView: View {
+    let text: String
+    var collapsible: Bool
+    @State private var isExpanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if collapsible {
+                Button {
+                    withAnimation(.spring(duration: 0.3, bounce: 0.1)) { isExpanded.toggle() }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "brain")
+                            .font(.caption)
+                        Text("Thinking")
+                            .font(.caption)
+                            .fontWeight(.medium)
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.bold())
+                            .rotationEffect(.degrees(isExpanded ? 0 : -90))
+                    }
+                    .foregroundStyle(.secondary)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Thinking")
+                .accessibilityHint("Toggle the reasoning text")
+            } else {
+                HStack(spacing: 6) {
+                    Image(systemName: "brain")
+                        .font(.caption)
+                    Text("Thinking")
+                        .font(.caption)
+                        .fontWeight(.medium)
+                    Spacer()
+                }
+                .foregroundStyle(.secondary)
+            }
+
+            if !collapsible || isExpanded {
+                Text(text)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .padding(DesignTokens.CornerRadius.inner)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.ultraThinMaterial, in: .rect(cornerRadius: DesignTokens.CornerRadius.small))
+            }
+        }
+        .padding(DesignTokens.CornerRadius.inner)
+        .background(.regularMaterial.opacity(0.5), in: .rect(cornerRadius: DesignTokens.CornerRadius.bubble))
+        .accessibilityIdentifier("chat.thinkingSection")
+    }
+}

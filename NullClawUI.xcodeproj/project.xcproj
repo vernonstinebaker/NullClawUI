@@ -85,6 +85,12 @@
                 "NullClawUI/compile-sources",
                 "NullClawUIMac/compile-sources",
               ],
+            }, {
+              "path": "ThinkingContentExtractor.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
             },
           ],
         }, {
@@ -493,6 +499,12 @@
           ],
         }, {
           "path": "GatewayTokenProvisionerTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "ThinkingContentExtractorTests.swift",
           "target-membership": [
             "NullClawUITests/compile-sources",
             "NullClawUIMacTests/compile-sources",
