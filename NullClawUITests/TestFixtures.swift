@@ -1,5 +1,9 @@
 import Foundation
-@testable import NullClawUI
+#if os(macOS)
+    @testable import NullClawUIMac
+#else
+    @testable import NullClawUI
+#endif
 
 /// Test fixture data for unit and integration tests.
 /// All JSON strings are valid and match the actual NullClaw Gateway API responses.

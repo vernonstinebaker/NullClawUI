@@ -18,9 +18,9 @@ struct SettingsView: View {
                 // Subtle gradient background
                 LinearGradient(
                     colors: [
-                        Color(.systemBackground),
+                        .systemBackground,
                         Color.accentColor.opacity(0.08),
-                        Color(.systemBackground)
+                        .systemBackground
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -143,10 +143,12 @@ struct SettingsView: View {
                         .accessibilityHint("Enter the NullClaw gateway address")
                         .onTapGesture {
                             Task { @MainActor in
-                                UIApplication.shared.sendAction(
-                                    #selector(UIResponder.selectAll(_:)),
-                                    to: nil, from: nil, for: nil
-                                )
+                                #if canImport(UIKit)
+                                    UIApplication.shared.sendAction(
+                                        #selector(UIResponder.selectAll(_:)),
+                                        to: nil, from: nil, for: nil
+                                    )
+                                #endif
                             }
                         }
                         .onChange(of: editableURL) { _, newURL in
@@ -286,9 +288,15 @@ struct AgentCardView: View {
             }
             if let caps = card.capabilities {
                 HStack(spacing: 6) {
-                    if caps.streaming == true { CapBadge("Streaming", icon: "waveform") }
-                    if caps.multiModal == true { CapBadge("Multi-modal", icon: "photo") }
-                    if caps.history == true { CapBadge("History", icon: "clock") }
+                    if caps.streaming == true {
+                        CapBadge("Streaming", icon: "waveform")
+                    }
+                    if caps.multiModal == true {
+                        CapBadge("Multi-modal", icon: "photo")
+                    }
+                    if caps.history == true {
+                        CapBadge("History", icon: "clock")
+                    }
                 }
             }
         }
@@ -309,7 +317,9 @@ struct CapBadge: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            if !icon.isEmpty { Image(systemName: icon).font(.caption2) }
+            if !icon.isEmpty {
+                Image(systemName: icon).font(.caption2)
+            }
             Text(label).font(.caption2.weight(.medium))
         }
         .padding(.horizontal, 8)

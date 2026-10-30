@@ -17,7 +17,9 @@ enum SidebarSelection: Hashable {
 // MARK: - MainTabView
 
 struct MainTabView: View {
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #if os(iOS)
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
     @Environment(GatewayStore.self) private var gatewayStore
 
     var gatewayViewModel: GatewayViewModel
@@ -27,12 +29,51 @@ struct MainTabView: View {
     @State private var selectedTab: AppTab = .servers
 
     var body: some View {
-        if horizontalSizeClass == .regular {
-            ipadBody
-        } else {
-            iphoneBody
-        }
+        #if os(iOS)
+            if horizontalSizeClass == .regular {
+                ipadBody
+            } else {
+                iphoneBody
+            }
+        #else
+            macBody
+        #endif
     }
+
+    // macOS: sidebar NavigationSplitView. Same semantics as the iPad shell —
+    // picking a server row routes to the servers dashboard.
+    // NOTE: No unit test — pure layout change; covered by visual inspection.
+    #if os(macOS)
+        private var macBody: some View {
+            NavigationSplitView {
+                List(selection: $sidebarSelection) {
+                    Label("Chat", systemImage: "bubble.left.and.bubble.right.fill")
+                        .tag(SidebarSelection.chat)
+
+                    Section("Servers") {
+                        ForEach(gatewayStore.profiles) { profile in
+                            Label(profile.name, systemImage: "server.rack")
+                                .tag(SidebarSelection.servers)
+                        }
+                    }
+                }
+                .listStyle(.sidebar)
+                .navigationTitle("NullClaw")
+            } detail: {
+                switch sidebarSelection {
+                case .chat:
+                    ChatView(viewModel: chatViewModel, gatewayViewModel: gatewayViewModel)
+                case .servers:
+                    NavigationStack {
+                        ServersView()
+                    }
+                }
+            }
+            .onChange(of: chatViewModel.chatTabRequested) { _, _ in
+                sidebarSelection = .chat
+            }
+        }
+    #endif
 
     // iPad: two-column NavigationSplitView.
     private var ipadBody: some View {

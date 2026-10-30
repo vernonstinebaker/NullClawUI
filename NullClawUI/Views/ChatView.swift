@@ -47,7 +47,7 @@ struct ChatView: View {
                     ToolbarItem(placement: .principal) {
                         gatewayPickerButton
                     }
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: ToolbarCompat.leading) {
                         NavigationLink(value: ConversationHistoryDestination()) {
                             Image(systemName: "bubble.left.and.bubble.right")
                                 .fontWeight(.medium)
@@ -55,7 +55,7 @@ struct ChatView: View {
                         .accessibilityLabel("Previous conversations")
                         .accessibilityHint("View and search your conversation history")
                     }
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: ToolbarCompat.trailing) {
                         Button {
                             withAnimation(.spring(duration: 0.35, bounce: 0.15)) {
                                 if let profile = store.activeProfile {
@@ -75,7 +75,11 @@ struct ChatView: View {
                 }
                 .alert("Error", isPresented: Binding(
                     get: { viewModel.errorMessage != nil },
-                    set: { if !$0 { viewModel.errorMessage = nil } }
+                    set: {
+                        if !$0 {
+                            viewModel.errorMessage = nil
+                        }
+                    }
                 )) {
                     Button("OK") { viewModel.errorMessage = nil }
                 } message: {
@@ -118,7 +122,9 @@ struct ChatView: View {
         let hasMultiple = store.profiles.count > 1
 
         Button {
-            if hasMultiple { showingGatewayPicker = true }
+            if hasMultiple {
+                showingGatewayPicker = true
+            }
         } label: {
             HStack(spacing: 4) {
                 Text(agentName)
@@ -166,7 +172,9 @@ struct ChatView: View {
                     .padding(.top, 12)
                 }
             }
+            #if os(iOS)
             .scrollDismissesKeyboard(.interactively)
+            #endif
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Reserve space for the floating input bar so content is never hidden behind it.
                 // Using safeAreaInset means this adapts automatically to any device's safe area.
@@ -187,7 +195,9 @@ struct ChatView: View {
             }
             // Scroll when keyboard appears / input bar changes height.
             .onChange(of: isInputFocused) { _, focused in
-                if focused { scrollToBottom(proxy: proxy, animated: true) }
+                if focused {
+                    scrollToBottom(proxy: proxy, animated: true)
+                }
             }
             // Scroll when a history record finishes loading into the chat.
             .onChange(of: viewModel.chatTabRequested) { _, _ in
@@ -207,8 +217,12 @@ struct ChatView: View {
     }
 
     private func isLastInGroup(at index: Int, in msgs: [ChatMessage]) -> Bool {
-        if index >= msgs.count { return true }
-        if index == msgs.count - 1 { return true }
+        if index >= msgs.count {
+            return true
+        }
+        if index == msgs.count - 1 {
+            return true
+        }
         return msgs[index].role != msgs[index + 1].role
     }
 
@@ -286,8 +300,8 @@ struct ChatView: View {
                     HStack(spacing: 8) {
                         ForEach(viewModel.pendingAttachments) { attachment in
                             ZStack(alignment: .topTrailing) {
-                                if let uiImage = UIImage(data: attachment.data) {
-                                    Image(uiImage: uiImage)
+                                if let thumbnail = PlatformImage.decode(from: attachment.data) {
+                                    thumbnail
                                         .resizable()
                                         .scaledToFill()
                                         .frame(width: 64, height: 64)
@@ -310,7 +324,7 @@ struct ChatView: View {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.system(size: 18))
                                         .symbolRenderingMode(.palette)
-                                        .foregroundStyle(.white, Color(.systemGray3))
+                                        .foregroundStyle(.white, Color.systemGray3)
                                         .offset(x: 6, y: -6)
                                 }
                                 .accessibilityLabel("Remove attachment")
@@ -396,12 +410,24 @@ struct ChatView: View {
             .padding(.vertical, 10)
             .background(.ultraThinMaterial)
         }
-        // Document picker sheet (for non-image files, e.g. PDF, text)
+        // Document picker (for non-image files, e.g. PDF, text)
+        #if os(iOS)
         .sheet(isPresented: $showingDocumentPicker) {
             DocumentPickerView { urls in
                 Task { await loadDocumentURLs(urls) }
             }
         }
+        #else
+        .fileImporter(
+            isPresented: $showingDocumentPicker,
+            allowedContentTypes: [.pdf, .text, .plainText, .utf8PlainText, .data],
+            allowsMultipleSelection: true
+        ) { result in
+            if case let .success(urls) = result {
+                Task { await loadDocumentURLs(urls) }
+            }
+        }
+        #endif
         // Photos picker sheet (triggered from the attachment Menu)
         .photosPicker(
             isPresented: $showingPhotosPicker,
@@ -432,14 +458,8 @@ struct ChatView: View {
 
     /// Loads document URLs from the document picker and appends them to pendingAttachments.
     @MainActor private func loadDocumentURLs(_ urls: [URL]) async {
-        for url in urls {
-            guard url.startAccessingSecurityScopedResource() else { continue }
-            defer { url.stopAccessingSecurityScopedResource() }
-            guard let data = try? Data(contentsOf: url) else { continue }
-            let mimeType = (UTType(
-                filenameExtension: url.pathExtension
-            )?.preferredMIMEType) ?? "application/octet-stream"
-            viewModel.pendingAttachments.append(ChatAttachment(mimeType: mimeType, data: data))
+        for loaded in DocumentAttachmentLoader.load(from: urls) {
+            viewModel.pendingAttachments.append(ChatAttachment(mimeType: loaded.mimeType, data: loaded.data))
         }
     }
 
@@ -447,10 +467,18 @@ struct ChatView: View {
     private func imageMIMEType(for data: Data) -> String {
         guard data.count >= 4 else { return "image/jpeg" }
         let header = data.prefix(4).map(\.self)
-        if header[0] == 0xFF, header[1] == 0xD8 { return "image/jpeg" }
-        if header[0] == 0x89, header[1] == 0x50 { return "image/png" }
-        if header[0] == 0x47, header[1] == 0x49 { return "image/gif" }
-        if header[0] == 0x52, header[1] == 0x49 { return "image/webp" }
+        if header[0] == 0xFF, header[1] == 0xD8 {
+            return "image/jpeg"
+        }
+        if header[0] == 0x89, header[1] == 0x50 {
+            return "image/png"
+        }
+        if header[0] == 0x47, header[1] == 0x49 {
+            return "image/gif"
+        }
+        if header[0] == 0x52, header[1] == 0x49 {
+            return "image/webp"
+        }
         return "image/jpeg" // default for HEIC and unknowns
     }
 
@@ -565,8 +593,8 @@ struct MessageBubble: View {
             spacing: 4
         ) {
             ForEach(message.attachments) { attachment in
-                if let uiImage = UIImage(data: attachment.data) {
-                    Image(uiImage: uiImage)
+                if let attachmentImage = PlatformImage.decode(from: attachment.data) {
+                    attachmentImage
                         .resizable()
                         .scaledToFill()
                         .frame(width: size, height: size)

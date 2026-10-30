@@ -1,4 +1,8 @@
-@testable import NullClawUI
+#if os(macOS)
+    @testable import NullClawUIMac
+#else
+    @testable import NullClawUI
+#endif
 import XCTest
 
 /// End-to-end integration tests against a real NullHub instance.
@@ -22,7 +26,9 @@ final class HubLiveIntegrationTests: XCTestCase {
     }
 
     override func tearDown() async throws {
-        if let c = client { await c.invalidate() }
+        if let c = client {
+            await c.invalidate()
+        }
         client = nil
         try await super.tearDown()
     }

@@ -68,7 +68,7 @@ struct ChannelStatusListView: View {
         .refreshable { await viewModel.load() }
         .toolbar {
             if viewModel.isLoading, !viewModel.channels.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: ToolbarCompat.trailing) {
                     ProgressView().controlSize(.small)
                 }
             }
@@ -164,7 +164,7 @@ struct ChannelStatusListView: View {
         case "irc": .indigo
         case "matrix": .teal
         case "email": .gray
-        default: Color(.systemGray2)
+        default: .systemGray2
         }
     }
 
@@ -172,7 +172,7 @@ struct ChannelStatusListView: View {
         switch connected {
         case true: ("Connected", .green, "circle.fill")
         case false: ("Offline", .red, "exclamationmark.circle.fill")
-        case nil: ("Unknown", Color(.systemGray), "circle.dotted")
+        case nil: ("Unknown", Color.systemGray, "circle.dotted")
         }
     }
 

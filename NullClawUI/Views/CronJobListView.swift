@@ -125,7 +125,7 @@ struct CronJobListView: View {
                 .accessibilityLabel("Add a new cron job")
             }
             if viewModel.isLoading, !viewModel.jobs.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: ToolbarCompat.trailing) {
                     ProgressView().controlSize(.small)
                 }
             }
@@ -240,20 +240,30 @@ struct CronJobListView: View {
     // MARK: - Helpers
 
     private func jobIcon(for job: CronJob) -> String {
-        if job.paused { return "pause.circle.fill" }
+        if job.paused {
+            return "pause.circle.fill"
+        }
         return job.jobType == "shell" ? "terminal.fill" : "brain"
     }
 
     private func iconBackgroundColor(for job: CronJob) -> Color {
-        if job.paused { return Color(.systemGray3) }
+        if job.paused {
+            return .systemGray3
+        }
         return job.jobType == "shell" ? Color.indigo : Color.teal
     }
 
     private func accessibilityLabel(for job: CronJob) -> String {
         var parts = ["\(job.id), \(job.expression)"]
-        if job.paused { parts.append("Paused") }
-        if !job.enabled { parts.append("Disabled") }
-        if let s = job.lastStatus { parts.append("Last status: \(s)") }
+        if job.paused {
+            parts.append("Paused")
+        }
+        if !job.enabled {
+            parts.append("Disabled")
+        }
+        if let s = job.lastStatus {
+            parts.append("Last status: \(s)")
+        }
         return parts.joined(separator: ", ")
     }
 }

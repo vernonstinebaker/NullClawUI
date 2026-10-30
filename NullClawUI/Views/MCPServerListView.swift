@@ -29,7 +29,9 @@ struct MCPServerListView: View {
         viewModel.servers.sorted { a, b in
             let typeA = a.transport.lowercased() == "http" ? 1 : 0
             let typeB = b.transport.lowercased() == "http" ? 1 : 0
-            if typeA != typeB { return typeA < typeB }
+            if typeA != typeB {
+                return typeA < typeB
+            }
             return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
         }
     }
@@ -105,7 +107,7 @@ struct MCPServerListView: View {
                 .accessibilityHint("Opens a form to register a new MCP server with this gateway")
             }
             if viewModel.isLoading, !viewModel.servers.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: ToolbarCompat.trailing) {
                     ProgressView().controlSize(.small)
                 }
             }

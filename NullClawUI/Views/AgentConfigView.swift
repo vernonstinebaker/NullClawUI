@@ -73,7 +73,7 @@ struct AgentConfigView: View {
         .refreshable { await viewModel.load() }
         .toolbar {
             if viewModel.isLoading || viewModel.isSaving {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: ToolbarCompat.trailing) {
                     ProgressView()
                         .accessibilityLabel("Saving")
                 }

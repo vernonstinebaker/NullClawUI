@@ -1,5 +1,9 @@
 import Foundation
-@testable import NullClawUI
+#if os(macOS)
+    @testable import NullClawUIMac
+#else
+    @testable import NullClawUI
+#endif
 
 /// Actor‑based mock of a NullClaw Gateway server that responds to the standard API endpoints.
 /// Uses `MockURLProtocol` under the hood to intercept URLSession requests.

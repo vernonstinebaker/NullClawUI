@@ -467,7 +467,9 @@ final class GatewayDetailSubPageTests: XCTestCase {
     func testMCPServersLinkNavigates() {
         // MCP Servers link may require a scroll to become visible.
         let list = app.collectionViews.firstMatch
-        if list.waitForExistence(timeout: 3) { list.swipeUp() }
+        if list.waitForExistence(timeout: 3) {
+            list.swipeUp()
+        }
         let link = app.cells.staticTexts["MCP Servers"]
         XCTAssertTrue(
             link.waitForExistence(timeout: 5),
@@ -480,24 +482,17 @@ final class GatewayDetailSubPageTests: XCTestCase {
         )
     }
 
-    func testCostUsageLinkNavigates() {
-        let list = app.collectionViews.firstMatch
-        if list.waitForExistence(timeout: 3) { list.swipeUp() }
-        let link = app.cells.staticTexts["Cost & Usage"]
-        XCTAssertTrue(
-            link.waitForExistence(timeout: 5),
-            "Cost & Usage link should be in the detail list"
-        )
-        link.tap()
-        XCTAssertTrue(
-            app.navigationBars["Cost & Usage"].waitForExistence(timeout: 5),
-            "Tapping Cost & Usage link should push the Cost & Usage page"
-        )
+    func testCostUsageLinkNavigates() throws {
+        // Cost & Usage is intentionally hidden until the gateway REST endpoint
+        // ships (see README) — skip until the feature returns.
+        throw XCTSkip("Cost & Usage is hidden pending the gateway REST endpoint")
     }
 
     func testChannelsLinkNavigates() {
         let list = app.collectionViews.firstMatch
-        if list.waitForExistence(timeout: 3) { list.swipeUp() }
+        if list.waitForExistence(timeout: 3) {
+            list.swipeUp()
+        }
         let link = app.cells.staticTexts["Channels"]
         XCTAssertTrue(
             link.waitForExistence(timeout: 5),
@@ -514,7 +509,8 @@ final class GatewayDetailSubPageTests: XCTestCase {
 
     func testEditGatewayButtonOpensSheet() {
         let list = app.collectionViews.firstMatch
-        if list.waitForExistence(timeout: 3) { list.swipeUp()
+        if list.waitForExistence(timeout: 3) {
+            list.swipeUp()
             list.swipeUp()
         }
         let editCell = app.cells.staticTexts["Edit Gateway"]
@@ -574,8 +570,8 @@ final class GatewaySwitcherTests: XCTestCase {
         }
         pickerBtn.tap()
         XCTAssertTrue(
-            app.navigationBars["Switch Agent"].waitForExistence(timeout: 5),
-            "Tapping the picker button should present the Switch Agent sheet"
+            app.staticTexts["Switch Gateway"].waitForExistence(timeout: 5),
+            "Tapping the picker button should present the Switch Gateway dialog"
         )
     }
 
@@ -587,14 +583,17 @@ final class GatewaySwitcherTests: XCTestCase {
             return XCTFail("Gateway picker button not found")
         }
         pickerBtn.tap()
-        _ = app.navigationBars["Switch Agent"].waitForExistence(timeout: 5)
         XCTAssertTrue(
-            app.staticTexts["TestAgent"].waitForExistence(timeout: 3),
-            "TestAgent should appear as a choice in the switcher sheet"
+            app.staticTexts["Switch Gateway"].waitForExistence(timeout: 5),
+            "Switch Gateway dialog should appear"
         )
         XCTAssertTrue(
-            app.staticTexts["SecondAgent"].waitForExistence(timeout: 3),
-            "SecondAgent should appear as a choice in the switcher sheet"
+            app.buttons["TestAgent"].waitForExistence(timeout: 3),
+            "TestAgent should appear as a choice in the switcher dialog"
+        )
+        XCTAssertTrue(
+            app.buttons["SecondAgent"].waitForExistence(timeout: 3),
+            "SecondAgent should appear as a choice in the switcher dialog"
         )
     }
 
@@ -606,16 +605,17 @@ final class GatewaySwitcherTests: XCTestCase {
             return XCTFail("Gateway picker button not found")
         }
         pickerBtn.tap()
-        _ = app.navigationBars["Switch Agent"].waitForExistence(timeout: 5)
-        // Dismiss by tapping the Cancel button in the sheet.
-        app.buttons["Cancel"].tap()
+        _ = app.staticTexts["Switch Gateway"].waitForExistence(timeout: 5)
+        // Dismiss by swiping the glass dialog down (the system Cancel button is
+        // not reachable as a plain button query on iOS 26 confirmation dialogs).
+        app.swipeDown(velocity: .fast)
         XCTAssertFalse(
-            app.navigationBars["Switch Agent"].waitForExistence(timeout: 3),
-            "Switch Agent sheet should be dismissed after tapping Cancel"
+            app.buttons["TestAgent"].waitForExistence(timeout: 3),
+            "Switch Gateway dialog should be dismissed after swiping down"
         )
         XCTAssertTrue(
             app.buttons["gatewayPickerButton"].waitForExistence(timeout: 5),
-            "Chat view should still be visible after dismissing the switcher sheet"
+            "Chat view should still be visible after dismissing the switcher dialog"
         )
     }
 }

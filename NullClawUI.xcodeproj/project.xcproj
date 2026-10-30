@@ -19,86 +19,375 @@
           "kind": "group",
           "path": "App",
           "children": [
-            { "path": "AppModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "Color+Extensions.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "DesignTokens.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayStore.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "NullClawUIApp.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
+            {
+              "path": "AppModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "Color+Extensions.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "DesignTokens.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayStore.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "NullClawUIApp.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "AppRootModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "RootView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "NullClawUIMacApp.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ClipboardService.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "PlatformCompat.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "DocumentAttachmentLoader.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "Views",
           "children": [
-            { "path": "AddGatewaySheet.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "AgentConfigView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "AutonomyView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ChannelStatusListView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ChatView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "Components.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ContentView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ConversationHistoryView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "CronJobListView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "EditGatewaySheet.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayDetailView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayPairSheet.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GlassCard.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "MainTabView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "MCPServerListView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ServerCard.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ServersView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "SettingsView.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
+            {
+              "path": "AddGatewaySheet.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "AgentConfigView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "AutonomyView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ChannelStatusListView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ChatView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "Components.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ContentView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ConversationHistoryView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "CronJobListView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "EditGatewaySheet.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayDetailView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayPairSheet.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GlassCard.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "MainTabView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "MCPServerListView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ServerCard.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ServersView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "SettingsView.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "ViewModels",
           "children": [
-            { "path": "AgentConfigViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "AutonomyViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ChannelStatusViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ChatViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "CronJobViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayStatusViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "MCPServerViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "PairingViewModel.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
+            {
+              "path": "AgentConfigViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "AutonomyViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ChannelStatusViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ChatViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "CronJobViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayStatusViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "MCPServerViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "PairingViewModel.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "Networking",
           "children": [
-            { "path": "GatewayHealthMonitor.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayNetworking.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "HubGatewayClient.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "InstanceGatewayClient.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
+            {
+              "path": "GatewayHealthMonitor.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayNetworking.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "HubGatewayClient.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "InstanceGatewayClient.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "Security",
           "children": [
-            { "path": "KeychainService.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
+            {
+              "path": "KeychainService.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "Models",
           "children": [
-            { "path": "A2AMessage.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "AgentCard.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ChannelInfo.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "ConversationRecord.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "CronJob.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "GatewayProfile.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "MCPServer.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "NullHubModels.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "PairingStep.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "RestApiModels.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
-            { "path": "UsageStats.swift", "target-membership": [ "NullClawUI/compile-sources" ] },
+            {
+              "path": "A2AMessage.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "AgentCard.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ChannelInfo.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "ConversationRecord.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "CronJob.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "GatewayProfile.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "MCPServer.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "NullHubModels.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "PairingStep.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "RestApiModels.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            }, {
+              "path": "UsageStats.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
+            },
           ],
         }, {
           "kind": "group",
           "path": "Resources",
           "children": [
-            { "path": "Assets.xcassets", "target-membership": [ "NullClawUI/resources" ] },
+            {
+              "path": "Assets.xcassets",
+              "target-membership": [
+                "NullClawUI/resources",
+                "NullClawUIMac/resources",
+              ],
+            },
             { "path": "Info.plist" },
+            { "path": "Info-macOS.plist" },
           ],
         },
       ],
@@ -106,17 +395,97 @@
       "kind": "group",
       "path": "NullClawUITests",
       "children": [
-        { "path": "ComponentTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "GatewayProfileMigrationTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "HubGatewayClientTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "HubLiveIntegrationTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "InstanceGatewayClientTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "MockGatewayServer.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "MockURLProtocol.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "NullClawUITests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "NullHubModelsTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "ServerCardTests.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
-        { "path": "TestFixtures.swift", "target-membership": [ "NullClawUITests/compile-sources" ] },
+        {
+          "path": "AppRootModelTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "ComponentTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "ClipboardServiceTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "DocumentAttachmentLoaderTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "GatewayProfileMigrationTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "HubGatewayClientTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "HubLiveIntegrationTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "InstanceGatewayClientTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "MockGatewayServer.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "MockURLProtocol.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "NullClawUITests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "NullHubModelsTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "PlatformImageTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "ServerCardTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "TestFixtures.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        },
       ],
     }, {
       "kind": "group",
@@ -132,6 +501,8 @@
         { "path": "<PRODUCTS>/NullClawUI.app", "id": "DC0B30D53490016D2D90C7D8", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/NullClawUITests.xctest", "id": "781310874638AA2C077CA4C8", "index": false },
         { "path": "<PRODUCTS>/NullClawUIUITests.xctest", "id": "1DA6BE2A94E2F3A870ADB7DE", "index": false },
+        { "path": "<PRODUCTS>/NullClawUIMac.app", "id": "F36C922072484205B06A32FB", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/NullClawUIMacTests.xctest", "id": "FB07692873CB426EB90A3887", "index": false },
       ],
     },
   ],
@@ -284,6 +655,129 @@
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_TARGET_NAME": "NullClawUI",
+      },
+    }, {
+      "name": "NullClawUIMac",
+      "id": "F10C2FAB957C4D25B72C2592",
+      "product": "Products/NullClawUIMac.app",
+      "product-type": "application",
+      "build-phases": [
+        {
+          "kind": "script",
+          "name": "SwiftLint",
+          "log-environment-variables": true,
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "set -e",
+            "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\"",
+            "# Skip SwiftLint when Periphery is running to avoid sandbox permission issues",
+            "if [[ -n \"${RUN_PERIPHERY}\" ]]; then",
+            "  echo \"Skipping SwiftLint (Periphery build)\"",
+            "  exit 0",
+            "fi",
+            "if which swiftlint >/dev/null; then",
+            "  cd \"${PROJECT_DIR}\"",
+            "  swiftlint --strict --config \"${PROJECT_DIR}/.swiftlint.yml\"",
+            "else",
+            "  echo \"warning: SwiftLint not installed, download from https://github.com/realm/SwiftLint\"",
+            "fi",
+            "",
+          ],
+        }, {
+          "kind": "script",
+          "name": "SwiftFormat",
+          "log-environment-variables": true,
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "set -e",
+            "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\"",
+            "# Skip SwiftFormat when Periphery is running to avoid sandbox permission issues",
+            "if [[ -n \"${RUN_PERIPHERY}\" ]]; then",
+            "  echo \"Skipping SwiftFormat (Periphery build)\"",
+            "  exit 0",
+            "fi",
+            "if which swiftformat >/dev/null; then",
+            "  cd \"${PROJECT_DIR}\"",
+            "  swiftformat --lint --config \"${PROJECT_DIR}/.swiftformat\" .",
+            "else",
+            "  echo \"warning: SwiftFormat not installed, download from https://github.com/nicklockwood/SwiftFormat\"",
+            "fi",
+            "",
+          ],
+        },
+        "compile-sources",
+        "resources",
+        {
+          "kind": "script",
+          "name": "Periphery (Conditional)",
+          "log-environment-variables": true,
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "set -e",
+            "export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\"",
+            "if [[ -n \"${RUN_PERIPHERY}\" ]]; then",
+            "  if which periphery >/dev/null; then",
+            "    periphery scan --config .periphery.yml",
+            "  else",
+            "    echo \"warning: Periphery not installed, download from https://github.com/peripheryapp/periphery\"",
+            "  fi",
+            "else",
+            "  echo \"Periphery scan skipped (set RUN_PERIPHERY=1 to enable)\"",
+            "fi",
+            "",
+          ],
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "CODE_SIGN_ENTITLEMENTS": "NullClawUI/Resources/NullClawUI-macOS.entitlements",
+        "CODE_SIGN_IDENTITY": "Apple Development",
+        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
+        "ENABLE_DEBUG_DYLIB": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "INFOPLIST_FILE": "NullClawUI/Resources/Info-macOS.plist",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+        ],
+        "MACOSX_DEPLOYMENT_TARGET": "26.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "plus.agillity.nullclawui.mac",
+        "SDKROOT": "macosx",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_STRICT_CONCURRENCY": "complete",
+        "SWIFT_VERSION": "6.0",
+      },
+    }, {
+      "name": "NullClawUIMacTests",
+      "id": "7B21AC2D2EC1491EB5FF5421",
+      "product": "Products/NullClawUIMacTests.xctest",
+      "product-type": "bundle.unit-test",
+      "dependencies": [
+        "NullClawUIMac",
+      ],
+      "build-phases": [
+        "compile-sources",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "CODE_SIGN_IDENTITY": "Apple Development",
+        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+          "@loader_path/../Frameworks",
+        ],
+        "MACOSX_DEPLOYMENT_TARGET": "26.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.nullclaw.nullclawui.mac.tests",
+        "SDKROOT": "macosx",
+        "SWIFT_STRICT_CONCURRENCY": "complete",
+        "SWIFT_VERSION": "6.0",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/NullClawUIMac.app/Contents/MacOS/NullClawUIMac",
       },
     },
   ],

@@ -1,4 +1,8 @@
-@testable import NullClawUI
+#if os(macOS)
+    @testable import NullClawUIMac
+#else
+    @testable import NullClawUI
+#endif
 import SwiftData
 import XCTest
 

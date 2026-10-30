@@ -1,7 +1,4 @@
 import SwiftUI
-#if canImport(UIKit)
-    import UIKit
-#endif
 
 // MARK: - HealthIndicator
 
@@ -168,9 +165,7 @@ struct CopyButton: View {
     }
 
     private func copy() {
-        #if canImport(UIKit)
-            UIPasteboard.general.string = text
-        #endif
+        ClipboardService.copy(text)
         copied = true
         Task {
             try? await Task.sleep(for: .seconds(2))
