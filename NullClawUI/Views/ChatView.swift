@@ -175,6 +175,10 @@ struct ChatView: View {
             #if os(iOS)
             .scrollDismissesKeyboard(.interactively)
             #endif
+            // Bottom anchoring keeps the newest content pinned while the
+            // stream grows — replaces the per-chunk scrollTo, whose forced
+            // layout passes read as screen flashing during streaming.
+            .defaultScrollAnchor(.bottom)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Reserve space for the floating input bar so content is never hidden behind it.
                 // Using safeAreaInset means this adapts automatically to any device's safe area.
@@ -184,10 +188,6 @@ struct ChatView: View {
             // Scroll when a new message is added (count change).
             .onChange(of: viewModel.messages.count) { _, _ in
                 scrollToBottom(proxy: proxy, animated: true)
-            }
-            // Scroll on every streaming token — scrollTick increments per chunk.
-            .onChange(of: viewModel.scrollTick) { _, _ in
-                scrollToBottom(proxy: proxy, animated: false)
             }
             // Scroll when streaming ends (thinking bubble disappears).
             .onChange(of: viewModel.isStreaming) { _, _ in

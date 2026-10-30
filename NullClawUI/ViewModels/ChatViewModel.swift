@@ -111,8 +111,6 @@ final class ChatViewModel {
     /// Passed on every subsequent send/stream so the gateway routes to the same session.
     var activeContextID: String?
     var errorMessage: String?
-    /// Incremented on every streaming token append so the view can reliably auto-scroll.
-    var scrollTick: Int = 0
     /// Incremented each time loadTask completes — observers switch to the Chat tab.
     /// Using an Int counter instead of a Bool toggle avoids SwiftUI missing rapid
     /// back-to-back changes when the value is set and reset in the same run-loop tick.
@@ -325,8 +323,6 @@ final class ChatViewModel {
                                 } else {
                                     messages[idx].text = chunk
                                 }
-                                // Notify the view to scroll for each new chunk of text.
-                                scrollTick &+= 1
                             }
                         case "status-update":
                             // Mark streaming done on the final status event.
