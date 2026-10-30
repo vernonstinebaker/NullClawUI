@@ -7,7 +7,7 @@ import Observation
 // MARK: - ChatAttachment (local UI model)
 
 /// Represents a user-selected image or file that will be sent as an inlineData part.
-struct ChatAttachment: Identifiable {
+struct ChatAttachment: Identifiable, Equatable {
     let id: UUID
     let mimeType: String
     let data: Data // raw bytes; base64-encoded when building MessagePart
@@ -26,7 +26,7 @@ struct ChatAttachment: Identifiable {
 
 // MARK: - ChatMessage (local UI model)
 
-struct ChatMessage: Identifiable {
+struct ChatMessage: Identifiable, Equatable {
     let id: UUID
     let role: String // "user" | "assistant"
     var text: String
@@ -34,8 +34,8 @@ struct ChatMessage: Identifiable {
     /// Image/file attachments carried by this message (user-sent or inbound inlineData parts).
     var attachments: [ChatAttachment] = []
 
-    init(role: String, text: String, isStreaming: Bool = false, attachments: [ChatAttachment] = []) {
-        id = UUID()
+    init(id: UUID = UUID(), role: String, text: String, isStreaming: Bool = false, attachments: [ChatAttachment] = []) {
+        self.id = id
         self.role = role
         self.text = text
         self.isStreaming = isStreaming

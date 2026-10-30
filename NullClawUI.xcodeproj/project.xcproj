@@ -91,6 +91,12 @@
                 "NullClawUI/compile-sources",
                 "NullClawUIMac/compile-sources",
               ],
+            }, {
+              "path": "ChatTranscriptSplit.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
             },
           ],
         }, {
@@ -505,6 +511,12 @@
           ],
         }, {
           "path": "ThinkingContentExtractorTests.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "ChatTranscriptSplitTests.swift",
           "target-membership": [
             "NullClawUITests/compile-sources",
             "NullClawUIMacTests/compile-sources",

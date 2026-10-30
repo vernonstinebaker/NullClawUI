@@ -153,15 +153,24 @@ struct ChatView: View {
                     emptyState
                 } else {
                     LazyVStack(spacing: 2) {
-                        let snapshot = viewModel.messages
-                        ForEach(Array(snapshot.enumerated()), id: \.element.id) { index, msg in
-                            let isLastInGroup = isLastInGroup(at: index, in: snapshot)
-                            MessageBubble(message: msg, isLastInGroup: isLastInGroup)
+                        // Frozen/live transcript split (PiChat's structure):
+                        // completed messages render through Equatable rows whose
+                        // inputs are constant across streaming chunks, so per-chunk
+                        // updates re-render only the live streaming bubble below.
+                        let frozen = ChatTranscriptSplit.frozenMessages(
+                            viewModel.messages,
+                            streamingID: viewModel.messages.last(where: { $0.isStreaming })?.id
+                        )
+                        ForEach(Array(frozen.enumerated()), id: \.element.id) { index, msg in
+                            MessageBubble(message: msg, isLastInGroup: isLastInGroup(at: index, in: frozen))
+                                .equatable()
                                 .id(msg.id)
                         }
-                        if
+                        if let live = viewModel.messages.last(where: { $0.isStreaming }) {
+                            MessageBubble(message: live, isLastInGroup: true)
+                        } else if
                             viewModel.isSending ||
-                            (viewModel.isStreaming && viewModel.messages.last?.role != "assistant")
+                            viewModel.isStreaming
                         {
                             thinkingBubble
                         }
@@ -507,10 +516,14 @@ struct ChatView: View {
 
 // MARK: - MessageBubble
 
-struct MessageBubble: View {
+struct MessageBubble: View, Equatable {
     let message: ChatMessage
     let isLastInGroup: Bool
     @Environment(AppModel.self) private var appModel
+
+    nonisolated static func == (lhs: MessageBubble, rhs: MessageBubble) -> Bool {
+        lhs.message == rhs.message && lhs.isLastInGroup == rhs.isLastInGroup
+    }
 
     private var accentColor: Color {
         appModel.agentCard?.accentColor.flatMap(Color.init(hex:)) ?? .accentColor

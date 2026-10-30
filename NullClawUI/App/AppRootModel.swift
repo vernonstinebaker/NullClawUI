@@ -35,10 +35,14 @@ final class AppRootModel {
     init(args: [String] = CommandLine.arguments) {
         if Self.isUITesting(args) {
             let isPaired = args.contains("--uitesting-paired") || args.contains("--uitesting-paired-multi")
+            // --gateway-base <url> overrides the test profile URL so UI repros
+            // can stream against a local mock gateway instead of 19999.
+            let testURL = args.firstIndex(of: "--gateway-base")
+                .flatMap { args[args.index(after: $0)...].first } ?? "http://127.0.0.1:19999"
             let fakeProfile = GatewayProfile(
                 id: UUID(),
                 name: isPaired ? "TestAgent" : "Local",
-                url: "http://127.0.0.1:19999",
+                url: testURL,
                 isPaired: isPaired,
                 requiresPairing: false // Test profiles don't require real pairing
             )
