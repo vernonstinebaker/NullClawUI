@@ -9,6 +9,7 @@ enum GatewayError: Error, LocalizedError {
     case networkError(underlying: Error)
     case jsonRPCError(code: Int, message: String)
     case unpaired
+    case tokenRejected
     case apiError(code: String, message: String)
 
     var errorDescription: String? {
@@ -19,6 +20,7 @@ enum GatewayError: Error, LocalizedError {
         case let .networkError(e): return e.localizedDescription
         case let .jsonRPCError(_, m): return "RPC error: \(m)"
         case .unpaired: return "Not paired with gateway."
+        case .tokenRejected: return "The gateway rejected this token."
         case let .apiError(code, message):
             if code == "ADMIN_API_DISABLED" {
                 return "Admin API is disabled on this gateway. Add \"admin_api\": true to the gateway section of config.json and restart."

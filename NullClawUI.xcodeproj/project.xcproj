@@ -289,6 +289,12 @@
                 "NullClawUI/compile-sources",
                 "NullClawUIMac/compile-sources",
               ],
+            }, {
+              "path": "GatewayTokenProvisioner.swift",
+              "target-membership": [
+                "NullClawUI/compile-sources",
+                "NullClawUIMac/compile-sources",
+              ],
             },
           ],
         }, {
@@ -481,6 +487,12 @@
           ],
         }, {
           "path": "TestFixtures.swift",
+          "target-membership": [
+            "NullClawUITests/compile-sources",
+            "NullClawUIMacTests/compile-sources",
+          ],
+        }, {
+          "path": "GatewayTokenProvisionerTests.swift",
           "target-membership": [
             "NullClawUITests/compile-sources",
             "NullClawUIMacTests/compile-sources",

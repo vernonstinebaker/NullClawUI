@@ -142,6 +142,33 @@ final class InstanceGatewayClientTests: XCTestCase {
         XCTAssertEqual(mode, .required, "a loopback-restricted 403 must not flip the client to tokenless mode")
     }
 
+    func testVerifyBearerTokenAcceptedOnJSONRPCErrorBody() async throws {
+        // Auth failure short-circuits before method dispatch, so a 200 with a
+        // JSON-RPC "method not found" error proves the bearer was accepted.
+        MockURLProtocol.handle(path: "/a2a") { [url = URL(string: "http://localhost:5111")!] _ in
+            let data = Data(
+                "{\"jsonrpc\":\"2.0\",\"id\":\"p\",\"error\":{\"code\":-32601,\"message\":\"method not found\"}}"
+                    .utf8
+            )
+            return (data, TestFixtures.httpResponse(for: url), nil)
+        }
+        await client.setToken("some-token")
+        try await client.verifyBearerToken()
+    }
+
+    func testVerifyBearerTokenThrowsOn401() async throws {
+        MockURLProtocol.handle(path: "/a2a") { [url = URL(string: "http://localhost:5111")!] _ in
+            (Data("{\"error\":\"unauthorized\"}".utf8), TestFixtures.unauthorizedResponse(url: url), nil)
+        }
+        await client.setToken("wrong-token")
+        do {
+            try await client.verifyBearerToken()
+            XCTFail("a 401 probe must throw")
+        } catch let GatewayError.httpError(code) {
+            XCTAssertEqual(code, 401)
+        }
+    }
+
     /// A bare 403 with no recognizable body must stay pairing-required —
     /// only an explicit "pairing disabled" opens the gateway.
     func testUnrecognized403BodyDoesNotOpenGateway() async throws {

@@ -107,6 +107,26 @@ actor InstanceGatewayClient {
         return result.token
     }
 
+    /// Sends a harmless JSON-RPC probe to verify the current bearer token.
+    /// Auth is enforced before method dispatch, so any non-rejection answer
+    /// (including a JSON-RPC "method not found" error) proves the token works;
+    /// 401/403 mean it was missing or invalid.
+    func verifyBearerToken() async throws {
+        let url = baseURL.appendingPathComponent("a2a")
+        var req = try makeRequest(url: url, method: "POST", authenticated: true)
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let probe: [String: any Sendable] = [
+            "jsonrpc": "2.0",
+            "id": "nullclawui-token-probe",
+            "method": "__token_probe"
+        ]
+        req.httpBody = try JSONSerialization.data(withJSONObject: probe)
+        let (_, response) = try await session.data(for: req)
+        if let http = response as? HTTPURLResponse, http.statusCode == 401 || http.statusCode == 403 {
+            throw GatewayError.httpError(statusCode: http.statusCode)
+        }
+    }
+
     // MARK: - Phase 3: message/send
 
     func sendMessage(_ message: A2AMessage) async throws -> NullClawTask {

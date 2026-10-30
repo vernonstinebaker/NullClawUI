@@ -26,6 +26,8 @@ struct AddGatewaySheet: View {
     @State private var isPairing: Bool = false
     @State private var pairingClient: InstanceGatewayClient?
     @State private var showPairing: Bool = false
+    @State private var manualToken: String = ""
+    @State private var isProvisioning: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -190,6 +192,38 @@ struct AddGatewaySheet: View {
                 } header: { Text("Pair Device") }
                     footer: { Text("Enter the 6-digit code shown in the NullClaw admin interface.") }
 
+                Section {
+                    HStack(spacing: 10) {
+                        Image(systemName: "key.fill").foregroundStyle(.secondary).frame(width: 20)
+                        SecureField("Paste existing gateway token", text: $manualToken)
+                            .font(.caption.monospaced())
+                            .accessibilityLabel("Existing gateway token")
+                            .accessibilityHint("Paste a token provisioned on the gateway machine")
+                    }
+
+                    Button {
+                        Task { await submitManualToken() }
+                    } label: {
+                        HStack {
+                            Spacer()
+                            if isProvisioning {
+                                ProgressView().controlSize(.small).tint(.white)
+                            } else {
+                                Label("Use token", systemImage: "key.horizontal")
+                            }
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .disabled(isProvisioning || manualToken.trimmingCharacters(in: .whitespaces).isEmpty)
+                } header: { Text("Have a token?") }
+                    footer: {
+                        Text(
+                            "Gateways bound to the network only accept pairing from their own machine. Paste a token provisioned there (see ~/.nullclaw on the gateway host)."
+                        )
+                    }
+
             case .notRequired:
                 Section {
                     HStack(spacing: 10) {
@@ -298,6 +332,24 @@ struct AddGatewaySheet: View {
         do {
             let token = try await c.pair(code: pairingCode.trimmingCharacters(in: .whitespacesAndNewlines))
             try KeychainService.storeToken(token, for: trimmedURL)
+            step = .success
+        } catch {
+            step = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Manual provisioning for remote gateways whose /pair is loopback-only:
+    /// verify the pasted token against the instance, store it, mark paired.
+    private func submitManualToken() async {
+        guard let url = URL(string: instanceURLString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            step = .failed("Invalid URL format.")
+            return
+        }
+        isProvisioning = true
+        defer { isProvisioning = false }
+        do {
+            try await GatewayTokenProvisioner.provision(token: manualToken, for: url)
+            manualToken = ""
             step = .success
         } catch {
             step = .failed(error.localizedDescription)
