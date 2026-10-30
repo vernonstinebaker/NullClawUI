@@ -334,8 +334,8 @@ struct AddGatewaySheet: View {
         }
     }
 
-    // NOTE: No unit test — pure layout change; covered by visual inspection.
     private func manualTokenSection(footer: String) -> some View {
+        // NOTE: No unit test — pure layout change; covered by visual inspection.
         Section {
             HStack(spacing: 10) {
                 Image(systemName: "key.fill").foregroundStyle(.secondary).frame(width: 20)

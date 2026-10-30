@@ -9,6 +9,9 @@ struct SettingsView: View {
     @Environment(GatewayViewModel.self) private var gatewayVM
     @State private var pairingVM: PairingViewModel?
     @State private var isConnecting = false
+    @State private var manualToken = ""
+    @State private var isProvisioning = false
+    @State private var provisionError: String?
     /// Editable copy of the active profile URL (bound to the text field).
     @State private var editableURL: String = ""
 
@@ -201,6 +204,30 @@ struct SettingsView: View {
         }
     }
 
+    /// Manual provisioning for gateways whose /pair is loopback-only or
+    /// disabled but whose /a2a still requires a bearer token. Verifies the
+    /// pasted token, stores it, and flips the active profile to paired —
+    /// the isPaired observer then loads the token into the live client.
+    private func submitManualToken() async {
+        guard let url = URL(string: editableURL.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            provisionError = "Invalid gateway URL."
+            return
+        }
+        isProvisioning = true
+        defer { isProvisioning = false }
+        do {
+            try await GatewayTokenProvisioner.provision(token: manualToken, for: url)
+            manualToken = ""
+            provisionError = nil
+            if let id = store.activeProfileID ?? store.profiles.first?.id {
+                store.setProfilePaired(id, isPaired: true)
+            }
+            appModel.isPaired = true
+        } catch {
+            provisionError = error.localizedDescription
+        }
+    }
+
     // MARK: - Pairing card
 
     @ViewBuilder private var pairingCard: some View {
@@ -210,9 +237,11 @@ struct SettingsView: View {
                     Label("Pair Device", systemImage: "key.fill")
                         .font(.headline)
 
-                    Text("Enter the 6-digit code shown in the NullClaw admin interface.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Enter the 6-digit code shown in the NullClaw admin interface — or paste an existing gateway token below."
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
                     @Bindable var pvm = vm
                     HStack(spacing: 10) {
@@ -256,6 +285,49 @@ struct SettingsView: View {
                     .controlSize(.large)
                     .disabled(vm.isPairing || vm.pairingCode.count != 6)
                     .accessibilityLabel("Pair with gateway")
+
+                    Divider()
+
+                    HStack(spacing: 10) {
+                        Image(systemName: "key.fill")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 20)
+                        SecureField("Paste existing gateway token", text: $manualToken)
+                            .font(.caption.monospaced())
+                            .accessibilityLabel("Existing gateway token")
+                            .accessibilityHint("Paste a token provisioned on the gateway machine")
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                    if let provisionError {
+                        HStack(spacing: 6) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.red)
+                            Text(provisionError)
+                                .foregroundStyle(.red)
+                        }
+                        .font(.caption)
+                    }
+
+                    Button {
+                        Task { await submitManualToken() }
+                    } label: {
+                        HStack {
+                            Spacer()
+                            if isProvisioning {
+                                ProgressView().controlSize(.small).tint(.white)
+                            } else {
+                                Label("Use token", systemImage: "key.horizontal")
+                            }
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .disabled(isProvisioning || manualToken.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityLabel("Use existing gateway token")
                 }
             }
         }
