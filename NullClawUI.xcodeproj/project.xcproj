@@ -1,8 +1,8 @@
 {
   "default-configuration": "Debug",
   "configurations": [
-    "Debug",
-    "Release",
+    { "name": "Debug", "file": { "anchor": "Config", "relative-path": "Signing.xcconfig" } },
+    { "name": "Release", "file": { "anchor": "Config", "relative-path": "Signing.xcconfig" } },
   ],
   "localizations": {
     "development": "en",
@@ -11,6 +11,7 @@
     ],
   },
   "files": [
+    { "kind": "folder", "path": "Config" },
     {
       "kind": "group",
       "path": "NullClawUI",
@@ -535,10 +536,10 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/NullClawUI.app", "id": "DC0B30D53490016D2D90C7D8", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/NullClawUITests.xctest", "id": "781310874638AA2C077CA4C8", "index": false },
-        { "path": "<PRODUCTS>/NullClawUIUITests.xctest", "id": "1DA6BE2A94E2F3A870ADB7DE", "index": false },
+        { "path": "<PRODUCTS>/NullClawUITests.xctest", "id": "781310874638AA2C077CA4C8", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/NullClawUIUITests.xctest", "id": "1DA6BE2A94E2F3A870ADB7DE", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/NullClawUIMac.app", "id": "F36C922072484205B06A32FB", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/NullClawUIMacTests.xctest", "id": "FB07692873CB426EB90A3887", "index": false },
+        { "path": "<PRODUCTS>/NullClawUIMacTests.xctest", "id": "FB07692873CB426EB90A3887", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
@@ -623,7 +624,6 @@
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_ENTITLEMENTS": "NullClawUI/Resources/NullClawUI.entitlements",
         "CODE_SIGN_IDENTITY": "iPhone Developer",
-        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
         "INFOPLIST_FILE": "NullClawUI/Resources/Info.plist",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
         "LD_RUNPATH_SEARCH_PATHS": [
@@ -772,7 +772,6 @@
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_ENTITLEMENTS": "NullClawUI/Resources/NullClawUI-macOS.entitlements",
         "CODE_SIGN_IDENTITY": "Apple Development",
-        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
         "ENABLE_DEBUG_DYLIB": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "INFOPLIST_FILE": "NullClawUI/Resources/Info-macOS.plist",
@@ -801,7 +800,6 @@
       "build-settings": {
         "BUNDLE_LOADER": "$(TEST_HOST)",
         "CODE_SIGN_IDENTITY": "Apple Development",
-        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
         "GENERATE_INFOPLIST_FILE": "YES",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",

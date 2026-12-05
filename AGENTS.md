@@ -11,7 +11,7 @@
 - Swift 6 language mode, strict concurrency (`SWIFT_STRICT_CONCURRENCY=complete`)
 - **iOS / iPadOS 26.0 and macOS 26.0 deployment targets.** No availability fallbacks for older systems.
 - Built with Xcode 26+ (SDK 26+); Liquid Glass design language
-- `DEVELOPMENT_TEAM` lives in gitignored `NullClawUI.local.xcconfig` — never commit a team ID
+- `DEVELOPMENT_TEAM` comes from the machine-wide `Local.xcconfig` through gitignored `Config/Local.xcconfig` (symlink) + committed `Config/Signing.xcconfig` — never commit a team ID
 - `.xcodeproj` uses the Xcode 27 JSON format (`project.xcproj`). Edit it directly, then run `xcprojformatter --update NullClawUI.xcodeproj`. Do not reintroduce XcodeGen or `project.pbxproj`. Full reference: `../AGENTS.md`
 
 This file follows the conventions of the sibling apps `../HealthData/AGENTS.md` (dual iOS + macOS targets, TDD, quality gates, session recovery) and `../llmserverplus/AGENTS.md` (definition of done, test tiers).

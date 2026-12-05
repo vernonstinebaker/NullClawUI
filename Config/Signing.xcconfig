@@ -1,0 +1,3 @@
+// Shared signing configuration. Local team IDs stay out of the project file.
+// Copy Local.xcconfig.example to Local.xcconfig (gitignored) and set DEVELOPMENT_TEAM.
+#include? "Local.xcconfig"
