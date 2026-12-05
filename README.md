@@ -1,6 +1,6 @@
 # NullClawUI
 
-Native iOS, iPadOS, and macOS clients for [NullClaw](https://github.com/nullclaw) AI Gateways.
+Native iOS, iPadOS, and macOS SwiftUI client for [NullClaw](https://github.com/nullclaw) AI Gateways: multi-gateway chat over A2A (JSON-RPC / SSE), plus Gateway REST for cron, MCP, channels, and config. Bearer tokens stay in the system Keychain.
 
 ---
 
@@ -167,6 +167,6 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for guidelines.
 
 ---
 
-## License
+## License and support
 
-MIT — see [`LICENSE`](./LICENSE).
+This project is licensed under the MIT License (see LICENSE). The software is provided "as is", without warranty of any kind, including merchantability or fitness for a particular purpose. There is no guarantee of ongoing development, maintenance, or support.
